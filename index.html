@@ -4,117 +4,272 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#7c4dff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Aadhya's Maths Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap">
 <style>
-:root{--ink:#3b2e5a;--bg:#f6f1ff;--card:#fff;--pri:#7c4dff;--ok:#2e9e5b;--bad:#e5484d;--sun:#ffca28}
+:root{--ink:#3b2e5a;--bg:#f6f1ff;--card:#fff;--pri:#7c4dff;--ok:#2e9e5b;--bad:#e5484d;--sun:#ffca28;--ten:#14a566;--one:#ef8200;
+  --fd:"Fredoka","Trebuchet MS",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
-#app{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;font-weight:700;color:var(--ink);min-height:100vh;overflow-x:hidden;
+  background:linear-gradient(180deg,#ece2ff 0%,#f6f1ff 45%,#e3f4ff 100%) fixed}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
-.hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.owl{font-size:54px;line-height:1}
-.hdr h1{font-size:22px;margin:0}
-.hdr p{margin:2px 0 0;font-size:14px;opacity:.8}
+h1,h2,h3,.q,.sent,.ans,.btn,.big,.pill,.tile .n,.askq,.choices.three button,.pad button,.chip,.tbl,.big-stars{font-family:var(--fd)}
+
+/* ---------- sky decorations ---------- */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky span{position:absolute;opacity:.55;will-change:transform}
+.sky .cl{left:0;font-size:48px;opacity:.7;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-130px)}to{transform:translateX(calc(100vw + 130px))}}
+.sky .tw{font-size:15px;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.08;transform:scale(.5) rotate(25deg)}}
+.sky .bln{bottom:-70px;font-size:32px;animation:rise linear infinite}
+@keyframes rise{to{transform:translate(40px,-118vh) rotate(8deg)}}
+
+/* ---------- home ---------- */
+.bunting{display:flex;justify-content:space-between;border-top:3px solid #b39ddb;margin:0 -4px 8px;height:28px}
+.bunting i{width:20px;height:24px;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;animation:sway 2.8s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.owl{font-size:60px;line-height:1;background:none;padding:0;display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.owl.hop{animation:owlhop .7s}
+@keyframes owlhop{30%{transform:translateY(-24px) rotate(12deg) scale(1.12)}65%{transform:rotate(-10deg)}}
+.hdr h1{font-size:24px;margin:0;font-weight:700;background:linear-gradient(90deg,#7c4dff,#f06292,#ff8a65,#7c4dff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 6s linear infinite}
+@keyframes rainbow{to{background-position:300% 0}}
+.bubble{position:relative;background:#fff;border-radius:16px;padding:7px 12px;font-size:14px;margin-top:6px;box-shadow:0 3px 0 #e0d6ff;animation:pop .4s}
+.bubble::before{content:'';position:absolute;left:-8px;top:12px;border:8px solid transparent;border-right-color:#fff;border-left:0}
 .pills{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
-.pill{background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #e0d6ff}
-.big{width:100%;background:linear-gradient(135deg,#7c4dff,#b388ff);color:#fff;border-radius:20px;padding:18px;font-size:20px;font-weight:900;box-shadow:0 5px 0 #5e35c7;margin-bottom:16px}
-.big small{display:block;font-weight:700;font-size:13px;opacity:.9}
+.pill{background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;box-shadow:0 2px 0 #e0d6ff}
+.big{position:relative;overflow:hidden;width:100%;background:linear-gradient(135deg,#7c4dff,#b388ff);color:#fff;border-radius:22px;padding:18px;font-size:21px;font-weight:600;box-shadow:0 5px 0 #5e35c7;margin-bottom:16px}
+.big small{display:block;font-family:"Nunito",sans-serif;font-weight:800;font-size:13px;opacity:.9}
+.big::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.big .tgt{display:inline-block;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{background:var(--card);border-radius:18px;padding:14px 10px;text-align:center;box-shadow:0 4px 0 var(--c,#ddd);border:3px solid var(--c,#ddd);position:relative}
+.tile{background:var(--card);border-radius:20px;padding:14px 10px;text-align:center;box-shadow:0 4px 0 var(--c,#ddd);border:3px solid var(--c,#ddd);position:relative;
+  background-image:radial-gradient(circle at 85% 15%,color-mix(in srgb,var(--c) 18%,#fff) 0 18%,transparent 19%)}
 .grid .tile:last-child:nth-child(odd){grid-column:1/-1}
 .tile:active,.big:active{transform:translateY(3px)}
-.tile .e{font-size:34px}
-.tile .n{font-weight:900;font-size:15px;margin-top:4px}
-.stars{font-size:16px;letter-spacing:2px;margin-top:4px;min-height:20px}
-.badge{position:absolute;top:6px;right:6px;background:#fff3cd;border-radius:10px;font-size:11px;padding:2px 6px;font-weight:800}
+.tile .e{font-size:36px;display:inline-block;animation:float 3.2s ease-in-out infinite;animation-delay:var(--fl)}
+@keyframes float{50%{transform:translateY(-6px) rotate(7deg)}}
+.tile .n{font-weight:600;font-size:16px;margin-top:4px}
+.stars{font-size:16px;letter-spacing:2px;margin-top:4px;min-height:20px;color:#f5a300}
+.badge{position:absolute;top:6px;right:6px;background:#fff3cd;border-radius:10px;font-size:11px;padding:2px 6px;font-weight:800;animation:bob 1.6s infinite}
 .note{background:#fff;border-radius:14px;padding:12px;margin-top:16px;font-size:14px}
+.tiny{font-size:12px;opacity:.75;text-align:center;margin-top:22px}
+.tiny button{background:none;text-decoration:underline;font-size:12px;opacity:.8}
+
+/* ---------- common ---------- */
 .row{display:flex;gap:10px;margin-top:12px}
-.btn{flex:1;background:var(--pri);color:#fff;border-radius:16px;padding:14px;font-weight:900;font-size:17px;box-shadow:0 4px 0 #5e35c7}
+.btn{flex:1;background:var(--pri);color:#fff;border-radius:16px;padding:13px 10px;font-weight:600;font-size:17px;box-shadow:0 4px 0 #5e35c7}
 .btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #d9ccff}
 .btn.ok{background:var(--ok);box-shadow:0 4px 0 #1f7a44}
 .btn:active{transform:translateY(3px)}
-.btn:disabled{opacity:.5}
+.btn:disabled{opacity:.45}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.x{background:#fff;border-radius:12px;width:42px;height:42px;font-size:18px;box-shadow:0 3px 0 #d9ccff}
-.bar{flex:1;height:14px;background:#e5dcff;border-radius:9px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--pri);border-radius:9px;transition:width .3s}
-.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 0 #e0d6ff;text-align:center}
-.q{font-size:30px;font-weight:900;line-height:1.3}
+.top h1{margin:0;font-size:22px;font-weight:600}
+.top h1 .te{display:inline-block;animation:float 2.6s ease-in-out infinite}
+.x{background:#fff;border-radius:12px;width:44px;height:44px;font-size:18px;box-shadow:0 3px 0 #d9ccff;flex:none}
+.bar{position:relative;flex:1;height:14px;background:#e5dcff;border-radius:9px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b388ff,#7c4dff);border-radius:9px;transition:width .5s}
+.bar .rk{position:absolute;top:50%;font-size:22px;transform:translate(-50%,-58%) rotate(45deg);transition:left .5s;filter:drop-shadow(0 2px 0 #d9ccff)}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 4px 0 #e0d6ff;text-align:center;transition:box-shadow .3s}
+.card.glow-ok{box-shadow:0 0 0 4px #8ee0b0,0 4px 0 #e0d6ff}
+.q{font-size:30px;font-weight:600;line-height:1.3}
 .q.sm{font-size:21px;text-align:left}
-.q svg{max-width:240px;width:100%;display:block;margin:10px auto 0}
+.q svg{max-width:230px;width:100%;display:block;margin:10px auto 0}
 .seq{font-size:28px;letter-spacing:1px}
-.ans{margin:12px auto;background:#fff;border:3px dashed var(--pri);border-radius:16px;font-size:36px;font-weight:900;min-width:140px;max-width:220px;padding:8px;text-align:center;min-height:62px}
+.ans{margin:12px auto;background:#fff;border:3px dashed var(--pri);border-radius:16px;font-size:36px;font-weight:600;min-width:140px;max-width:220px;padding:8px;text-align:center;min-height:62px}
+.ans.empty{animation:breathe 1.6s ease-in-out infinite;color:#b9a6ef}
+@keyframes breathe{50%{border-color:var(--sun);transform:scale(1.04)}}
+.ans.right{background:#dff6e8;border:3px solid var(--ok);color:#14502d;animation:pop .4s}
+.ans.wrong{background:#ffe3e4;border:3px solid var(--bad);animation:shake .4s}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:0 auto}
-.pad button{background:#fff;border-radius:14px;padding:14px 0;font-size:24px;font-weight:900;box-shadow:0 3px 0 #d9ccff}
-.pad button:active{transform:translateY(2px)}
+.pad button{background:#fff;border-radius:14px;padding:13px 0;font-size:25px;font-weight:600;box-shadow:0 3px 0 #d9ccff}
+.pad button:active{transform:translateY(2px);background:#f3edff}
 .pad .go{background:var(--ok);color:#fff;box-shadow:0 3px 0 #1f7a44}
 .choices{display:grid;gap:10px;margin-top:12px}
-.choices button{background:#fff;border-radius:14px;padding:14px;font-size:19px;font-weight:800;box-shadow:0 3px 0 #d9ccff;text-align:left}
+.choices button{background:#fff;border-radius:14px;padding:14px;font-size:19px;font-weight:800;box-shadow:0 3px 0 #d9ccff;text-align:left;transition:transform .15s}
+.choices button:active{transform:scale(.96)}
+.choices button.right{background:#dff6e8;box-shadow:0 0 0 3px var(--ok)}
+.choices button.wrong{background:#ffe3e4;box-shadow:0 0 0 3px var(--bad);animation:shake .4s}
+.choices.three{grid-template-columns:repeat(3,1fr)}
+.choices.three button{text-align:center;font-size:27px;font-weight:600}
 .fb{margin-top:14px;border-radius:16px;padding:12px 14px;font-weight:700;text-align:left;font-size:16px}
 .fb.good{background:#dff6e8;color:#14502d}
 .fb.bad{background:#ffe3e4;color:#7a1d20}
 .fb b{font-size:18px}
-.learn h2{margin:0 0 6px;font-size:21px}
+.fb .picture{margin-top:10px;background:#fffdf5}
+.learn{text-align:left;border-top:7px solid var(--c,#7c4dff)}
+.learn h2{margin:0 0 6px;font-size:22px;font-weight:600}
 .learn p,.learn li{font-size:17px;line-height:1.5}
 .learn .eg{background:#f3edff;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.chip{background:#fff;border-radius:14px;width:64px;height:56px;font-size:22px;font-weight:900;box-shadow:0 3px 0 #d9ccff}
-.tbl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:21px;font-weight:800;text-align:left}
-.tbl span:nth-child(odd){}
+.chip{background:#fff;border-radius:14px;width:64px;height:56px;font-size:23px;font-weight:600;box-shadow:0 3px 0 #d9ccff}
+.tbl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:22px;font-weight:600;text-align:left}
 .result{text-align:center}
-.result .big-stars{font-size:54px;letter-spacing:6px;margin:6px 0}
+.result .owl{animation:dance 1s ease-in-out infinite;font-size:64px}
+@keyframes dance{25%{transform:rotate(-12deg) translateY(-5px)}75%{transform:rotate(12deg) translateY(-5px)}}
+.big-stars{font-size:52px;letter-spacing:6px;margin:6px 0}
+.big-stars span{display:inline-block;animation:stardrop .7s both;animation-delay:var(--d)}
+@keyframes stardrop{from{opacity:0;transform:translateY(-70px) rotate(-200deg) scale(.3)}70%{transform:translateY(6px) rotate(10deg) scale(1.25)}to{opacity:1;transform:none}}
+.lvl{background:linear-gradient(90deg,#fff3cd,#ffe0f0);border-radius:14px;padding:10px;font-weight:900;margin-top:8px;animation:pop .5s,glow 1.2s 3}
+
+/* ---------- animation helpers ---------- */
+.enter>*{animation:enter .45s both}
+.enter>*:nth-child(2){animation-delay:.06s}.enter>*:nth-child(3){animation-delay:.12s}.enter>*:nth-child(4){animation-delay:.18s}
+.enter>*:nth-child(5){animation-delay:.24s}.enter>*:nth-child(n+6){animation-delay:.3s}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+.pi{animation:popin .42s both;animation-delay:var(--d,0s)}
+@keyframes popin{from{opacity:0;transform:scale(.3)}70%{transform:scale(1.1)}to{opacity:1;transform:none}}
 .pop{animation:pop .35s}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-.seg{cursor:pointer}
-/* interactive bits (repeated subtraction playground + tap games) */
-.play{margin-top:12px;text-align:left}
-.play h3{margin:0 0 8px;font-size:19px}
-.pgset{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;margin-bottom:6px}
-.mini{background:#f3edff;border-radius:10px;min-width:40px;height:40px;font-weight:900;font-size:17px;box-shadow:0 2px 0 #d9ccff}
-.mini.on{background:var(--pri);color:#fff;box-shadow:0 2px 0 #5e35c7}
-.mini:active,.it:active,.cell:active{transform:translateY(2px)}
-.items{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0;min-height:44px}
-.grp{background:#fff7e0;border:2px dashed #ffb74d;border-radius:12px;padding:4px 6px;font-size:20px;letter-spacing:1px}
-.grp.fly,.it.gone{opacity:0;pointer-events:none;animation:fly .45s}
-@keyframes fly{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-40px) scale(.3)}}
-.nl{position:relative;height:96px;margin:4px 0}
-.nl svg{position:absolute;left:0;top:8px;width:100%;height:46px;overflow:visible}
+.shake{animation:shake .35s;background:#ffe3e4!important}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes glow{50%{box-shadow:0 0 0 5px var(--sun)}}
+.spark{position:fixed;z-index:11;pointer-events:none;font-size:20px;animation:spark .8s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(200deg);opacity:0}}
+.flyer{position:fixed;z-index:11;pointer-events:none;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+.confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:fall linear forwards}
+.confetti i:nth-child(3n){border-radius:50%;width:10px;height:10px}
+@keyframes fall{to{transform:translateY(105vh) rotate(620deg)}}
+.buddy{position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:flex-end;gap:4px;pointer-events:none;
+  transform:translateY(150%);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.buddy.on{transform:none}
+.buddy .o{font-size:56px;line-height:1;animation:dance .8s ease-in-out infinite}
+.buddy .t{background:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;font-weight:900;font-size:15px;box-shadow:0 3px 0 #e0d6ff;max-width:190px}
+.spin{animation:spin90 .35s forwards}
+@keyframes spin90{to{transform:rotate(90deg) scale(.7);opacity:.2}}
+
+/* ---------- pictures ---------- */
+.picbtn{width:100%;margin-top:12px;background:#fff;border:3px dashed #ffb74d;border-radius:18px;padding:12px;font-family:var(--fd);font-size:18px;font-weight:600;color:#a15c00;animation:breathe2 2s ease-in-out infinite}
+@keyframes breathe2{50%{transform:scale(1.03);border-color:#f06292}}
+.picture{background:#fffdf5;border:2px dashed #ffcc80;border-radius:18px;padding:12px;margin-top:12px;text-align:center;overflow:hidden}
+.picture .cap{font-weight:900;font-size:15px;margin-top:8px}
+.plates{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pw{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.plate{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;border-radius:50%;background:#fff;border:3px solid #90caf9;
+  box-shadow:inset 0 0 0 5px #e3f2fd,0 3px 0 #bbdefb;font-size:17px;line-height:1.15;padding:10px}
+.plate.sm{width:80px;height:80px;padding:9px;font-size:15px}
+.tot{display:inline-block;background:var(--pri);color:#fff;border-radius:9px;padding:0 8px;font-size:14px;font-family:var(--fd);animation:pop .4s}
+.arr{display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start}
+.arr .r{display:flex;align-items:center;gap:2px;font-size:var(--es,22px);line-height:1.15;padding:1px 4px;border-radius:8px;transition:background .3s}
+.arr .r.lit{background:#fff3cd;box-shadow:0 0 0 2px var(--sun)}
+.rt{margin-left:8px;font-size:13px;color:#fff;background:var(--pri);border-radius:8px;padding:1px 7px;font-family:var(--fd)}
+.blk{display:flex;flex-direction:column;gap:8px;align-items:center}
+.brow{display:flex;align-items:flex-end;gap:10px;padding:4px 10px;border-radius:12px;background:#fff}
+.rods{display:flex;gap:3px}
+.rods i{display:block;width:11px;height:62px;border-radius:2px;background:repeating-linear-gradient(0deg,var(--ten) 0 5px,#0b7a49 5px 6.2px);transition:.3s}
+.cubes{display:grid;grid-template-columns:repeat(5,11px);gap:2px}
+.cubes i{display:block;width:11px;height:11px;border-radius:2px;background:var(--one);transition:.3s}
+.brow .bn{font-family:var(--fd);font-size:15px;color:#7a6aa0;min-width:22px}
+.blk.hl-o .cubes i{box-shadow:0 0 0 2px #ffe082;transform:scale(1.25)}
+.blk.hl-o .rods i,.blk.hl-t .cubes i{opacity:.25}
+.blk.hl-t .rods i{box-shadow:0 0 0 2px #b9f6ca;transform:scaleY(1.06)}
+.key{font-size:13px;margin-top:6px}.key .kt{color:var(--ten)}.key .ko{color:var(--one)}
+.co{color:var(--one)}.ct{color:var(--ten)}
+.friends{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.friend{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;padding-top:4px}
+.friend .face{font-size:32px;line-height:1}
+.friend.turn .face{animation:bob .7s ease-in-out infinite}
+.friend.turn::before{content:'👇';position:absolute;top:-18px;font-size:18px;animation:bob .7s infinite}
+.pile{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:#fff3e0;border:2px dashed #ffb74d;border-radius:16px;padding:8px;min-height:52px;font-size:22px}
+.pile .pit.gone{visibility:hidden}
+.halves{display:flex;align-items:stretch;justify-content:center}
+.half{display:flex;flex-wrap:wrap;gap:2px;max-width:44%;align-content:center;justify-content:center;padding:8px;border:2px solid #90caf9;border-radius:14px;background:#fff;font-size:21px}
+.mirror{width:6px;margin:0 8px;border-radius:3px;background:linear-gradient(#b3e5fc,#e1f5fe,#81d4fa);box-shadow:0 0 8px #81d4fa}
+.flipin{display:inline-block;animation:flipin .5s both;animation-delay:var(--d)}
+@keyframes flipin{from{opacity:0;transform:scaleX(-1) translateX(30px)}to{opacity:1;transform:none}}
+.halves.cut .half:first-child{animation:apartL .6s .45s both}.halves.cut .half:last-child{animation:apartR .6s .45s both}
+@keyframes apartL{from{transform:translateX(18%)}}@keyframes apartR{from{transform:translateX(-18%)}}
+.scissor{align-self:center;font-size:26px;margin:0 2px;animation:snip .6s both}
+@keyframes snip{from{opacity:0;transform:translateY(-50px) rotate(-40deg)}}
+.barm{display:flex;flex-direction:column;gap:6px;margin-top:12px;text-align:left}
+.bmr{display:flex;align-items:center;gap:8px;font-size:13px}
+.bmr>span{width:64px;flex:none;font-weight:900}
+.bmt{flex:1}
+.bmb{height:28px;border-radius:8px;color:#fff;font-family:var(--fd);font-size:16px;display:flex;align-items:center;justify-content:center;transform-origin:left;animation:growx .7s both}
+@keyframes growx{from{transform:scaleX(0)}}
+.crit{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center}
+.cr{position:relative;font-size:var(--fs,32px);line-height:1.1;display:flex;flex-direction:column;align-items:center}
+.cr>b{position:absolute;right:-8px;top:-4px;background:var(--bad);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;font-family:var(--fd)}
+.cr small{font-size:12px;font-family:var(--fd);color:#fff;background:var(--pri);border-radius:7px;padding:0 5px}
+
+/* number line */
+.nl{position:relative;height:98px;margin:6px 0}
+.nl .arcs{position:absolute;left:0;top:8px;width:100%;height:46px;overflow:visible}
+.arc{fill:none;stroke:#ff8a65;stroke-width:2.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .nl .ln{position:absolute;left:4%;right:4%;top:56px;height:4px;background:var(--ink);border-radius:2px}
 .nl .tk{position:absolute;top:52px;width:2px;height:10px;background:var(--ink);transform:translateX(-50%)}
 .nl .tk.maj{top:49px;width:3px;height:16px}
 .nl .lb{position:absolute;top:68px;transform:translateX(-50%);font-weight:900;font-size:14px}
+.nl .lb.ask{background:var(--sun);border-radius:8px;padding:0 7px;animation:askp 1.4s ease-in-out infinite}
+@keyframes askp{50%{transform:translateX(-50%) scale(1.25)}}
 .nl .al{position:absolute;top:0;transform:translateX(-50%);font-size:12px;font-weight:900;color:#e5484d}
 .frog{position:absolute;top:22px;font-size:28px;line-height:1;transform:translateX(-50%);transition:left .45s ease-in-out}
 .frog.jump{animation:jump .45s}
 @keyframes jump{50%{margin-top:-26px}}
-.sent{font-size:20px;font-weight:900;text-align:center;margin:8px 0;line-height:1.5}
+
+/* playgrounds */
+.play{margin-top:12px;text-align:left;border:3px solid #fff;background:linear-gradient(180deg,#fff,#fbf8ff)}
+.play h3{margin:0 0 8px;font-size:20px;font-weight:600}
+.pgset{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;margin-bottom:8px}
+.mini{background:#f3edff;border-radius:11px;min-width:42px;height:42px;padding:0 8px;font-weight:600;font-family:var(--fd);font-size:18px;box-shadow:0 2px 0 #d9ccff}
+.mini.on{background:var(--pri);color:#fff;box-shadow:0 2px 0 #5e35c7}
+.mini:active,.it:active,.cell:active{transform:translateY(2px)}
+.stp{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:4px 6px 4px 10px;box-shadow:0 2px 0 #e0d6ff;margin-right:4px}
+.stp .sv{font-family:var(--fd);font-size:22px;min-width:28px;text-align:center}
+.sent{font-size:20px;font-weight:600;text-align:center;margin:8px 0;line-height:1.5}
 .sent .new{color:var(--bad);display:inline-block;animation:pop .35s}
+.eqx{display:inline-block;background:#f3edff;border-radius:10px;padding:0 10px;color:var(--pri)}
 .stat{text-align:center;font-weight:800;margin-top:8px}
 .msg{background:#dff6e8;color:#14502d;border-radius:14px;padding:10px 12px;font-weight:800;margin-top:10px;text-align:center}
 .tip{min-height:22px;font-weight:800;font-size:15px;color:var(--pri);text-align:center;margin-top:8px}
 .tip .err{color:#c62828}
+.items{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0;min-height:44px}
+.grp{background:#fff7e0;border:2px dashed #ffb74d;border-radius:12px;padding:4px 6px;font-size:20px}
+.grp.fly,.it.gone{opacity:0;pointer-events:none;animation:fly .45s}
+.it.took{visibility:hidden;pointer-events:none}
+@keyframes fly{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-40px) scale(.3)}}
+.chart{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0}
+.chart span{position:relative;background:#fff;border-radius:7px;font-size:13px;font-weight:900;text-align:center;padding:6px 0;box-shadow:0 2px 0 #e0d6ff}
+.chart span.lit{background:#66bb6a;color:#fff;animation:pop .35s}
+.chart span.at::after{content:'🐸';position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:17px}
+.pizza svg{max-width:220px;width:100%;display:block;margin:4px auto}
+.sl{cursor:pointer}
+.cut .sl{animation:cutapart .8s ease-in-out}
+@keyframes cutapart{50%{transform:translate(var(--tx),var(--ty))}}
+.sl.just,.seg.just{transform-box:fill-box;transform-origin:center;animation:pop .3s}
+
+/* tap games */
 .track{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 7px;margin-top:16px}
 .cell{position:relative;background:#fff;border-radius:12px;height:48px;font-size:18px;font-weight:900;box-shadow:0 3px 0 #d9ccff}
 .cell.been{background:#dff6e8;box-shadow:0 3px 0 #9fd9b5}
 .cell.at{background:#66bb6a;color:#fff}
-.cell.at::before{content:'🐸';position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:22px;animation:pop .35s}
+.cell.at::before{content:var(--who,'🐸');position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:22px;animation:pop .35s}
 .cell.glow{animation:glow 1s infinite}
-@keyframes glow{50%{box-shadow:0 0 0 4px var(--sun)}}
-.shake{animation:shake .35s;background:#ffe3e4!important}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .it{background:#fff;border-radius:12px;width:46px;height:46px;font-size:26px;box-shadow:0 3px 0 #d9ccff;transition:transform .15s}
 .it.sel{background:#fff3cd;transform:translateY(-6px) scale(1.08);box-shadow:0 0 0 3px var(--sun)}
-.boxes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.boxes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:6px}
 .box{background:#ffe0b2;border:3px solid #a1887f;border-radius:10px;padding:3px 6px;font-size:16px}
-.askq{font-size:19px;font-weight:900;text-align:center;margin-top:14px}
-.choices.three{grid-template-columns:repeat(3,1fr)}
-.choices.three button{text-align:center;font-size:26px}
-.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
-.confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.confetti{display:none}}
-.tiny{font-size:12px;opacity:.7;text-align:center;margin-top:22px}
-.tiny button{background:none;text-decoration:underline;font-size:12px;opacity:.8}
+.askq{font-size:19px;font-weight:600;text-align:center;margin-top:14px}
+.bboard{min-height:96px;background:#fffdf5;border:2px dashed #ffcc80;border-radius:18px;padding:12px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:12px}
+.bboard:empty::before{content:'Your ' attr(data-what) ' will appear here ✨';opacity:.55;font-weight:800}
+.bboard.rows{flex-direction:column;gap:6px}
+.bboard .r{display:flex;gap:2px;font-size:22px;background:#fff;border-radius:10px;padding:2px 10px;box-shadow:0 2px 0 #ffe0b2;cursor:pointer}
+.bboard .pw{cursor:pointer}
+.bboard .bye{animation:fly .3s forwards}
+.trail2{font-weight:900;text-align:center;font-size:17px;margin-top:8px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.confetti,.sky,.spark{display:none}}
 </style>
 </head>
 <body>
@@ -126,8 +281,17 @@ const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=a=>a[R(0,a.length-1)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
 const app=()=>$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const E=(e,n)=>H(n,()=>`<span>${e}</span>`);
+const D=i=>`--d:${(i).toFixed(2)}s`;
+const mults=(s,max)=>Array.from({length:Math.floor(max/s)+1},(_,i)=>i*s);
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EMO=[['🥭','mangoes'],['🍎','apples'],['🍬','sweets'],['🍪','cookies'],['🌸','flowers'],['🍌','bananas'],['🍓','strawberries'],['⚽','balls']];
+const FACES=['👧','🧒','👦','👩','🧑'];
+const COLS=['#ff8a65','#ffca28','#81c784','#4fc3f7','#ba68c8','#f06292'];
 
 /* ---------- saved progress ---------- */
 const KEY='aadhya-maths-buddy-v1';
@@ -146,13 +310,13 @@ const LEVELS=[[0,'Maths Seed','🌱'],[4,'Explorer','🧭'],[10,'Maths Star','�
 const level=()=>{let l=LEVELS[0];for(const x of LEVELS)if(totalStars()>=x[0])l=x;return l};
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
-/* ---------- sounds, confetti, wiggles ---------- */
+/* ---------- sounds, confetti, sparkles, flying things ---------- */
 let AC=null;
 function sfx(type){
   if(P.mute)return;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    const N={tap:[[880,.03,.05]],pop:[[660,.07]],back:[[440,.07]],ding:[[784,.08],[1047,.12]],
+    const N={tap:[[880,.03,.05]],pop:[[660,.07]],back:[[440,.07]],ding:[[784,.08],[1047,.12]],hoot:[[392,.14,.15],[330,.22,.15]],
       good:[[523,.09],[659,.09],[784,.16]],bad:[[220,.2]],win:[[523,.1],[659,.1],[784,.1],[1047,.3]]}[type]||[];
     let t=AC.currentTime;
     for(const [f,d,v] of N){
@@ -164,54 +328,157 @@ function sfx(type){
   }catch(e){}
 }
 function confetti(n){
+  if(RM)return;
   const box=document.createElement('div');box.className='confetti';
   for(let i=0;i<n;i++){
     const s=document.createElement('i');
-    s.style.left=R(0,100)+'%';s.style.background=pick(['#7c4dff','#ffca28','#2e9e5b','#f06292','#4fc3f7','#ff8a65']);
+    s.style.left=R(0,100)+'%';s.style.background=pick(COLS.concat('#7c4dff'));
     s.style.animationDelay=(Math.random()*.4).toFixed(2)+'s';s.style.animationDuration=(1.1+Math.random()*.9).toFixed(2)+'s';
     box.appendChild(s);
   }
   document.body.appendChild(box);setTimeout(()=>box.remove(),2600);
 }
+function burst(el,n){
+  if(RM||!el)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<(n||10);i++){
+    const s=document.createElement('span');s.className='spark';s.textContent=pick(['✨','⭐','💫','🌟']);
+    const a=Math.PI*2*i/(n||10),d=R(50,95);
+    s.style.left=(cx-10)+'px';s.style.top=(cy-12)+'px';
+    s.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');s.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');
+    document.body.appendChild(s);setTimeout(()=>s.remove(),850);
+  }
+}
+function flyTo(from,to,txt,done){
+  if(RM||!from||!to||!document.body.animate){done();return}
+  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),f=document.createElement('span');
+  f.className='flyer';f.textContent=txt;
+  Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
+  document.body.appendChild(f);
+  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+  f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx/2}px,${dy/2-50}px) scale(1.35) rotate(20deg)`},{transform:`translate(${dx}px,${dy}px) scale(.7)`}],
+    {duration:480,easing:'ease-in-out'}).onfinish=()=>{f.remove();done()};
+}
 function wiggle(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function flash(el,cls,ms){if(!el)return;wiggle(el,cls);setTimeout(()=>el.classList.remove(cls),ms)}
+let buddyT;
+function buddy(msg){
+  let b=$('#buddy');
+  if(!b){b=document.createElement('div');b.id='buddy';b.className='buddy';b.setAttribute('aria-hidden','true');b.innerHTML='<div class="t"></div><div class="o">🦉</div>';document.body.appendChild(b)}
+  b.querySelector('.t').innerHTML=msg;b.classList.add('on');clearTimeout(buddyT);buddyT=setTimeout(()=>b.classList.remove('on'),1900);
+}
 function toggleMute(){P.mute=!P.mute;save();home();sfx('ding')}
+function sky(){
+  if($('.sky')||RM)return;
+  const s=document.createElement('div');s.className='sky';s.setAttribute('aria-hidden','true');
+  let h='';
+  [[5,75],[19,100],[33,125]].forEach(([top,dur])=>h+=`<span class="cl" style="top:${top}%;animation-duration:${dur}s;animation-delay:-${R(5,dur-5)}s">☁️</span>`);
+  for(let i=0;i<9;i++)h+=`<span class="tw" style="left:${R(2,95)}%;top:${R(3,92)}%;animation-delay:-${(Math.random()*2.6).toFixed(1)}s">${pick(['✨','⭐','💫'])}</span>`;
+  [['🎈',8,26],['🎈',80,32],['🫧',48,38]].forEach(([e,l,d])=>h+=`<span class="bln" style="left:${l}%;animation-duration:${d}s;animation-delay:-${R(0,d)}s">${e}</span>`);
+  s.innerHTML=h;document.body.prepend(s);
+}
+function render(html){const a=app();a.innerHTML=html;wiggle(a,'enter');window.scrollTo(0,0)}
 
-/* ---------- shapes (quarters) ---------- */
-function shapeSVG(shape,filled,clickable){
-  const on=i=>filled.includes(i);
-  const attr=i=>`class="seg" data-i="${i}" fill="${on(i)?'#ffca28':'#fff'}" stroke="#5d4037" stroke-width="3" ${clickable?`onclick="seg(${i})"`:''}`;
+/* ---------- pictures ---------- */
+function vPlates(n,v,emo,tot){
+  const sz=v<=4?64:v<=6?76:88;
+  return `<div class="plates">${H(n,i=>`<div class="pw pi" style="${D(i*.09)}"><div class="plate" style="width:${sz}px;height:${sz}px">${E(emo,v)}</div>${tot?`<b class="tot">${(i+1)*v}</b>`:''}</div>`)}</div>`;
+}
+function vArray(r,c,emo,tot){
+  const es=c>7?17:c>5?20:23;
+  return `<div class="arr" style="--es:${es}px">${H(r,i=>`<div class="r pi" style="${D(i*.08)}">${E(emo,c)}${tot?`<b class="rt">${(i+1)*c}</b>`:''}</div>`)}</div>`;
+}
+function vBlocks(a,b,hl){
+  const t=Math.floor(a/10),o=a%10;
+  return `<div class="blk${hl?' hl-'+hl:''}" id="blk">${H(b,i=>`<div class="brow pi" style="${D(i*.1)}"><span class="bn">${a}</span><span class="rods">${H(t,()=>'<i></i>')}</span><span class="cubes">${H(o,()=>'<i></i>')}</span></div>`)}</div>
+    <div class="key"><span class="kt">▮ = 10 (tens)</span> &nbsp; <span class="ko">■ = 1 (ones)</span></div>`;
+}
+function vShare(a,b,emo,show){
+  const q=a/b;
+  return `<div class="friends">${H(b,i=>`<div class="friend pi" style="${D(i*.1)}"><span class="face">${FACES[i%FACES.length]}</span><div class="plate sm">${show?E(emo,q):''}</div>${show?`<b class="tot">${q}</b>`:''}</div>`)}</div>`;
+}
+const vPile=(a,emo)=>`<div class="pile">${E(emo,a)}</div>`;
+const vHalves=(n,emo)=>`<div class="halves"><div class="half pi">${E(emo,n)}</div><div class="mirror"></div><div class="half pi" style="${D(.25)}">${E(emo,n)}</div></div>`;
+function vBars(rows,max){
+  return `<div class="barm">${rows.map(([l,v,c,txt],i)=>`<div class="bmr"><span>${l}</span><div class="bmt"><div class="bmb" style="width:${(v/max*100).toFixed(1)}%;background:${c};animation-delay:${(i*.3).toFixed(1)}s">${txt}</div></div></div>`).join('')}</div>`;
+}
+function vCrit(emo,n,each,tot){
+  const fs=n>12?24:n>8?28:34;
+  return `<div class="crit" style="--fs:${fs}px">${H(n,i=>`<div class="cr pi" style="${D(Math.min(i*.05,1.2))}">${emo}<b>${each}</b>${tot?`<small>${(i+1)*each}</small>`:''}</div>`)}</div>`;
+}
+/* number line: o = {max, from, labels, hops:[[from,to]], ask, frog, who, id} */
+const nlX=(lo,hi)=>n=>4+92*(n-lo)/(hi-lo);
+function arcs(hops,X){
+  let p='',l='';
+  for(const [f,t] of hops){const x1=X(f),x2=X(t),m=(x1+x2)/2;
+    p+=`<path class="arc" d="M${x1.toFixed(2)} 40 Q${m.toFixed(2)} -4 ${x2.toFixed(2)} 40"/>`;
+    l+=`<span class="al" style="left:${m.toFixed(2)}%">${t>f?'+':'−'}${Math.abs(t-f)}</span>`}
+  return [p,l];
+}
+function numLine(o){
+  const lo=o.from||0,hi=o.max,X=nlX(lo,hi),[p,l]=arcs(o.hops||[],X),at=n=>`left:${X(n).toFixed(2)}%`;
+  let s='<div class="ln"></div>';
+  if(hi-lo<=50)for(let n=lo;n<=hi;n++)s+=`<i class="tk" style="${at(n)}"></i>`;
+  for(const n of o.labels)s+=`<i class="tk maj" style="${at(n)}"></i>`+(n===o.ask?`<span class="lb ask" style="${at(n)}">?</span>`:`<span class="lb" style="${at(n)}">${n}</span>`);
+  return `<div class="nl"${o.id?` id="${o.id}"`:''} data-lo="${lo}" data-hi="${hi}"><svg class="arcs" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${p}</svg><div class="als">${l}</div>${s}${o.frog!=null?`<div class="frog" style="${at(o.frog)}">${o.who||'🐸'}</div>`:''}</div>`;
+}
+function setLine(el,hops,frog){
+  if(!el)return;
+  const X=nlX(+el.dataset.lo,+el.dataset.hi),[p,l]=arcs(hops,X);
+  el.querySelector('.arcs').innerHTML=p;el.querySelector('.als').innerHTML=l;
+  const f=el.querySelector('.frog');if(f){f.style.left=X(frog).toFixed(2)+'%';wiggle(f,'jump')}
+}
+/* pizza / shapes cut into equal parts */
+function pizzaSVG(p,on,fn,just,cut){
+  let s='<circle cx="100" cy="100" r="94" fill="#e9d6b4"/><circle cx="100" cy="100" r="88" fill="none" stroke="#d6bf96" stroke-width="2" stroke-dasharray="4 5"/>';
+  const pt=a=>[100+80*Math.cos(a),100+80*Math.sin(a)].map(v=>v.toFixed(1)).join(',');
+  for(let i=0;i<p;i++){
+    const a0=(-90+360/p*i)*Math.PI/180,a1=a0+2*Math.PI/p,am=(a0+a1)/2,isOn=on.includes(i);
+    const shape=p===1?'<circle cx="100" cy="100" r="80"':`<path d="M100,100 L${pt(a0)} A80,80 0 0 1 ${pt(a1)} Z"`;
+    let tops='';
+    if(isOn){const spots=p===1?[[0,0],[40,-25],[-38,-30],[-35,32],[38,30],[2,-55],[0,52]]:[[.3,.55],[.7,.35],[.5,.8]].map(([f,r])=>{const a=a0+(a1-a0)*f,d=80*r;return [Math.cos(a)*d,Math.sin(a)*d]});
+      tops=spots.map(([x,y])=>`<circle cx="${(100+x).toFixed(1)}" cy="${(100+y).toFixed(1)}" r="7" fill="#d9483b" pointer-events="none"/>`).join('')}
+    s+=`<g class="sl seg${just===i?' just':''}" data-i="${i}" style="--tx:${(Math.cos(am)*12).toFixed(1)}px;--ty:${(Math.sin(am)*12).toFixed(1)}px"${fn?` onclick="${fn}(${i})"`:''}>${shape} fill="${isOn?'#ffca28':'#fff6df'}" stroke="#d98a1d" stroke-width="4" stroke-linejoin="round"/>${tops}</g>`;
+  }
+  return `<svg viewBox="0 0 200 200" class="${cut?'cut':''}" role="img" aria-label="pizza cut into ${p} equal part${p>1?'s':''}, ${on.length} with toppings">${s}</svg>`;
+}
+function shapeSVG(shape,filled,clickable,just){
+  if(shape==='circle')return pizzaSVG(4,filled,clickable?'seg':'',just);
+  const attr=i=>`class="seg${just===i?' just':''}" data-i="${i}" fill="${filled.includes(i)?'#8d5524':'#fff'}" stroke="#5d4037" stroke-width="3" ${clickable?`onclick="seg(${i})"`:''}`;
   let inner='';
-  if(shape==='circle'){
-    for(let i=0;i<4;i++){
-      const a0=(-90+90*i)*Math.PI/180,a1=a0+Math.PI/2;
-      const p=a=>[100+80*Math.cos(a),100+80*Math.sin(a)].map(v=>v.toFixed(1)).join(',');
-      inner+=`<path d="M100,100 L${p(a0)} A80,80 0 0 1 ${p(a1)} Z" ${attr(i)}/>`;
-    }
-    return `<svg viewBox="0 0 200 200" role="img" aria-label="circle split in 4 quarters">${inner}</svg>`;
-  }
   if(shape==='strips'){
-    for(let i=0;i<4;i++)inner+=`<rect x="${20+40*i}" y="55" width="40" height="80" ${attr(i)}/>`;
-    return `<svg viewBox="0 0 200 190" role="img" aria-label="rectangle split in 4 equal parts">${inner}</svg>`;
+    for(let i=0;i<4;i++)inner+=`<rect x="${20+40*i}" y="55" width="40" height="80" rx="3" ${attr(i)}/>`;
+    return `<svg viewBox="0 0 200 190" role="img" aria-label="chocolate bar split in 4 equal parts">${inner}</svg>`;
   }
-  for(let i=0;i<4;i++)inner+=`<rect x="${30+70*(i%2)}" y="${25+70*Math.floor(i/2)}" width="70" height="70" ${attr(i)}/>`;
+  for(let i=0;i<4;i++)inner+=`<rect x="${30+70*(i%2)}" y="${25+70*Math.floor(i/2)}" width="70" height="70" ${attr(i).replace('#8d5524','#4fc3f7')}/>`;
   return `<svg viewBox="0 0 200 190" role="img" aria-label="square split in 4 quarters">${inner}</svg>`;
 }
 
 /* ---------- question generators ---------- */
 const num=(prompt,answer,hint,extra={})=>Object.assign({kind:'num',prompt,answer,hint},extra);
-
+function near(ans,step){return shuffle([...new Set([ans+step,ans-step,ans+1,ans-1,ans+2].filter(x=>x>0&&x!==ans))]).slice(0,2)}
+function build(n,v,layout,label){
+  const [emo,name]=pick(EMO),what=layout==='rows'?'rows':'plates';
+  return {kind:'build',n,v,emo,name,layout,label,what,cls:'sm',
+    prompt:`🛠️ Show <b>${label}</b>!<br>Make <b>${n}</b> ${what} with <b>${v}</b> ${name} in each.`,
+    hint:`${n} ${what} of ${v}: ${Array.from({length:n},(_,i)=>v*(i+1)).join(', ')}. So ${label} = ${n*v}.`,
+    say:`Make ${n} ${what} with ${v} ${name} in each`};
+}
 function genTables(o){
   const t=o.table?o.table:pick([2,3,4,5,6,7,8,9,10]);
   const b=R(1,10);const [x,y]=Math.random()<.5?[t,b]:[b,t];
-  const seq=Array.from({length:y},(_,i)=>x*(i+1)).join(', ');
-  return num(`${x} × ${y} = ?`,x*y,`Count in ${x}s, ${y} times: ${seq}`,{say:`${x} times ${y}`});
+  if(Math.random()<.3&&x>=2&&x<=6&&y>=2&&y<=6)return build(x,y,'rows',`${x} × ${y}`);
+  const seq=Array.from({length:x},(_,i)=>y*(i+1)).join(', '),[emo]=pick(EMO);
+  return num(`${x} × ${y} = ?`,x*y,`${x} rows of ${y}: count in ${y}s, ${x} times: ${seq}`,
+    {say:`${x} times ${y}`,vis:vArray(x,y,emo,false)+`<div class="cap">${x} rows of ${y}</div>`,visAns:vArray(x,y,emo,true)});
 }
 function genRepeat(){
-  const v=R(2,9),n=R(2,6),sum=Array(n).fill(v).join(' + ');
-  if(Math.random()<.5)return num(`${sum} = ?`,n*v,`${n} times ${v} is ${n} × ${v} = ${n*v}`,{say:sum.replace(/\+/g,'plus')});
-  return num(`${sum} = ☐ × ${v}`,n,`You added ${v} a total of ${n} times, so it is ${n} × ${v}.`,{say:`${sum} equals what times ${v}`});
+  const v=R(2,9),n=R(2,6),sum=Array(n).fill(v).join(' + '),[emo]=pick(EMO),r=Math.random();
+  if(r<.35&&v<=6&&n<=5)return build(n,v,'plates',sum);
+  const vis=vPlates(n,v,emo,false),visAns=vPlates(n,v,emo,true);
+  if(r<.7)return num(`${sum} = ?`,n*v,`${n} times ${v} is ${n} × ${v} = ${n*v}`,{say:sum.replace(/\+/g,'plus'),vis,visAns});
+  return num(`${sum} = ☐ × ${v}`,n,`You added ${v} a total of ${n} times, so it is ${n} × ${v}.`,{say:`${sum} equals what times ${v}`,vis,visAns});
 }
-const EMO=[['🥭','mangoes'],['🍎','apples'],['🍬','sweets'],['🍪','cookies'],['🌸','flowers'],['🍌','bananas']];
 function genSubRepeat(){
   const r=Math.random();
   if(r<.3){ // frog hops back on a number track
@@ -228,48 +495,83 @@ function genSubRepeat(){
     const b=R(2,9),n=R(2,5),a=b*(n+R(1,3));
     const chain=Array(n).fill(b).join(' − ');
     const steps=Array.from({length:n},(_,i)=>a-b*(i+1));
-    return num(`${a} − ${chain} = ?`,a-n*b,`Take away ${b}, ${n} times: ${a} → ${steps.join(' → ')}`,{say:`${a} minus ${chain.replace(/ − /g,' minus ')}`});
+    const line=hops=>numLine({max:a,labels:mults(b,a),hops,frog:hops.length?a-n*b:a});
+    return num(`${a} − ${chain} = ?`,a-n*b,`Take away ${b}, ${n} times: ${a} → ${steps.join(' → ')}`,
+      {say:`${a} minus ${chain.replace(/ − /g,' minus ')}`,vis:line([])+`<div class="cap">Start at ${a} and hop back ${b}, ${n} times</div>`,
+       visAns:line(Array.from({length:n},(_,i)=>[a-b*i,a-b*(i+1)]))});
   }
   const b=R(2,9),q=R(2,8),a=b*q;
   const steps=Array.from({length:q+1},(_,i)=>a-b*i).join(' → ');
   const it=pick(['laddoos','jalebis','rakhis','marbles','cookies']);
-  return num(`Aadhya has ${a} ${it}. She gives away ${b} each time. How many times can she give until none are left?`,q,`${steps}. She gives ${q} times, so ${a} ÷ ${b} = ${q}.`,{cls:'sm'});
+  const line=hops=>numLine({max:a,labels:mults(b,a),hops,frog:hops.length?0:a,who:'🙋‍♀️'});
+  return num(`Aadhya has ${a} ${it}. She gives away ${b} each time. How many times can she give until none are left?`,q,`${steps}. She gives ${q} times, so ${a} ÷ ${b} = ${q}.`,
+    {cls:'sm',vis:line([])+`<div class="cap">Hop back ${b} at a time. Count the hops to 0!</div>`,visAns:line(Array.from({length:q},(_,i)=>[a-b*i,a-b*(i+1)]))});
 }
 function genSkip(){
+  if(Math.random()<.4){
+    const step=pick([2,3,4,5]);
+    return {kind:'skiptap',step,max:Math.min(step*7,42),cls:'sm',prompt:`🐰 Count in <b>${step}s</b>!<br>Start at 0. Tap each number the bunny lands on.`,
+      hint:`Counting in ${step}s: ${Array.from({length:6},(_,i)=>step*(i+1)).join(', ')}`,say:`Count in ${step}s. Tap each number the bunny lands on.`};
+  }
   const step=pick([2,3,4,5,6,7,8,9]),start=step*R(1,3);
   const arr=Array.from({length:6},(_,i)=>start+step*i);
   const h=R(1,5),ans=arr[h];
   const shown=arr.map((v,i)=>i===h?'__':v).join(', ');
-  return num(`<div class="seq">${shown}</div><div style="font-size:18px;margin-top:6px">What number is missing?</div>`,ans,`Look at the jump: ${arr[1]-arr[0]} each time. ${arr[h-1]} + ${step} = ${ans}`,{say:'Find the missing number'});
+  const line=ask=>numLine({from:start-step,max:arr[5],labels:arr,ask,hops:arr.slice(1).map((v,i)=>[arr[i],v])});
+  return num(`<div class="seq">${shown}</div><div style="font-size:18px;margin-top:6px">What number is missing?</div>`,ans,
+    `Look at the jump: ${step} each time. ${arr[h-1]} + ${step} = ${ans}`,{say:'Find the missing number',vis:line(ans)+`<div class="cap">Every hop is +${step}</div>`,visAns:line(-1)});
 }
 function genMult(){
   const r=Math.random();let a,b;
-  if(r<.25){a=R(2,9)*10;b=R(2,9);
-    return num(`${a} × ${b} = ?`,a*b,`${a/10} × ${b} = ${a/10*b}, then add a 0 → ${a*b}`,{say:`${a} times ${b}`});}
-  if(r<.5){ // no carry
-    const b2=R(2,4);const t=R(1,Math.floor(9/b2)),o=R(1,Math.floor(9/b2));a=t*10+o;b=b2;
-  }else{a=R(12,99);b=R(2,9);}
+  if(r<.3){
+    b=R(2,5);const t=R(1,4),o=R(1,9);a=t*10+o;
+    return {kind:'steps',a,b,t,o,cls:'sm',prompt:`🧮 Let's work out <b>${a} × ${b}</b> with blocks!`,
+      hint:`Ones: ${o} × ${b} = ${o*b}. Tens: ${t} × ${b} = ${t*b} tens = ${t*b*10}. Add: ${t*b*10} + ${o*b} = ${a*b}`,say:`${a} times ${b}`};
+  }
+  if(r<.5){a=R(2,9)*10;b=R(2,9);
+    const vis=b*a/10<=40?vBlocks(a,b):'';
+    return num(`${a} × ${b} = ?`,a*b,`${a/10} × ${b} = ${a/10*b}, then add a 0 → ${a*b}`,{say:`${a} times ${b}`,vis:vis||undefined});}
+  if(r<.7){const b2=R(2,4);const t=R(1,Math.floor(9/b2)),o=R(1,Math.floor(9/b2));a=t*10+o;b=b2}
+  else{a=R(12,99);b=R(2,9)}
   const t=Math.floor(a/10),o=a%10;
-  return num(`${a} × ${b} = ?`,a*b,`Ones: ${o} × ${b} = ${o*b}. Tens: ${t} × ${b} = ${t*b} tens = ${t*b*10}. Add: ${t*b*10} + ${o*b} = ${a*b}`,{say:`${a} times ${b}`});
+  return num(`${a} × ${b} = ?`,a*b,`Ones: ${o} × ${b} = ${o*b}. Tens: ${t} × ${b} = ${t*b} tens = ${t*b*10}. Add: ${t*b*10} + ${o*b} = ${a*b}`,
+    {say:`${a} times ${b}`,vis:b*(t+o)<=60&&b<=6?vBlocks(a,b):undefined});
 }
 function genDivide(){
-  const b=R(2,9),q=R(1,10),a=b*q;
+  if(Math.random()<.35){
+    const b=R(2,4),q=R(2,5),a=b*q,[emo,name]=pick(EMO);
+    return {kind:'share',a,b,q,emo,name,cls:'sm',prompt:`🎉 Share <b>${a}</b> ${name} equally with <b>${b}</b> friends.<br>Tap the ${name} to give them out, one each in turn!`,
+      askL:`Everyone has the same! How many ${name} does each friend get?<br>So ${a} ÷ ${b} = ?`,
+      hint:`Give one each, again and again: each friend gets ${q}. ${b} × ${q} = ${a}, so ${a} ÷ ${b} = ${q}.`,say:`Share ${a} ${name} equally with ${b} friends`};
+  }
+  const b=R(2,9),q=R(1,10),a=b*q,[emo]=pick(EMO),small=b<=5&&q<=6;
+  const vis=small?vPile(a,emo)+vShare(a,b,emo,false)+`<div class="cap">Share the pile onto ${b} plates</div>`:vArray(b,q,emo,false)+`<div class="cap">Each row is one friend's share</div>`;
+  const visAns=small?vShare(a,b,emo,true):vArray(b,q,emo,true);
   if(Math.random()<.35){
     const it=pick(['laddoos','jalebis','rakhis','marbles','cookies']);
-    return num(`${a} ${it} are shared equally among ${b} friends. How many does each friend get?`,q,`Think ${b} × ☐ = ${a}. Since ${b} × ${q} = ${a}, each gets ${q}.`,{cls:'sm'});
+    return num(`${a} ${it} are shared equally among ${b} friends. How many does each friend get?`,q,`Think ${b} × ☐ = ${a}. Since ${b} × ${q} = ${a}, each gets ${q}.`,{cls:'sm',vis,visAns});
   }
-  return num(`${a} ÷ ${b} = ?`,q,`Think: ${b} × ☐ = ${a}. We know ${b} × ${q} = ${a}.`,{say:`${a} divided by ${b}`});
+  return num(`${a} ÷ ${b} = ?`,q,`Think: ${b} × ☐ = ${a}. We know ${b} × ${q} = ${a}.`,{say:`${a} divided by ${b}`,vis,visAns});
 }
 function genHalf(){
-  const n=R(1,12),r=Math.random();
-  if(r<.25)return num(`Double of ${n} = ?`,2*n,`Double means 2 times: ${n} + ${n} = ${2*n}`);
-  if(r<.5)return num(`Half of ${2*n} = ?`,n,`Half means split in 2 equal parts: ${n} + ${n} = ${2*n}`);
-  if(r<.75)return num(`${n} is half of ☐`,2*n,`If ${n} is half, the whole is double: ${n} + ${n} = ${2*n}`,{say:`${n} is half of what`});
-  return num(`${2*n} is double of ☐`,n,`Double means 2 times, so go back: half of ${2*n} is ${n}`,{say:`${2*n} is double of what`});
+  const n=R(1,12),r=Math.random(),[emo,name]=pick(EMO);
+  if(r<.2&&n>=2&&n<=8)return {kind:'share',a:2*n,b:2,q:n,emo,name,cls:'sm',
+    prompt:`✂️ Find <b>half of ${2*n}</b>!<br>Share ${2*n} ${name} equally between 2 friends.`,
+    askL:`How many ${name} does each friend get?<br>So half of ${2*n} = ?`,hint:`Half of ${2*n} is ${n}, because ${n} + ${n} = ${2*n}.`,say:`Find half of ${2*n}`};
+  if(r<.35&&n>=2&&n<=8)return Object.assign(build(2,n,'plates',`double of ${n}`),{hint:`Double means 2 plates of ${n}: ${n} + ${n} = ${2*n}.`});
+  const pic=n<=10?vHalves(n,emo):'',C1='#64b5f6',C2='#ffb74d';
+  if(r<.5)return num(`Double of ${n} = ?`,2*n,`Double means 2 times: ${n} + ${n} = ${2*n}`,
+    {vis:pic+vBars([['Number',n,C1,n],['Double',2*n,C2,'?']],2*n),visAns:pic+vBars([['Number',n,C1,n],['Double',2*n,C2,2*n]],2*n)});
+  if(r<.7)return num(`Half of ${2*n} = ?`,n,`Half means split in 2 equal parts: ${n} + ${n} = ${2*n}`,
+    {vis:pic+vBars([['Whole',2*n,C2,2*n],['Half',n,C1,'?']],2*n),visAns:pic+vBars([['Whole',2*n,C2,2*n],['Half',n,C1,n]],2*n)});
+  if(r<.85)return num(`${n} is half of ☐`,2*n,`If ${n} is half, the whole is double: ${n} + ${n} = ${2*n}`,
+    {say:`${n} is half of what`,vis:vBars([['Half',n,C1,n],['Whole',2*n,C2,'?']],2*n),visAns:pic+vBars([['Half',n,C1,n],['Whole',2*n,C2,2*n]],2*n)});
+  return num(`${2*n} is double of ☐`,n,`Double means 2 times, so go back: half of ${2*n} is ${n}`,
+    {say:`${2*n} is double of what`,vis:vBars([['Double',2*n,C2,2*n],['Number',n,C1,'?']],2*n),visAns:pic+vBars([['Double',2*n,C2,2*n],['Number',n,C1,n]],2*n)});
 }
 function genQuarters(){
   const r=Math.random();
-  const shape=pick(['circle','strips','square']);
+  const shape=pick(['circle','circle','strips','square']);
   if(r<.45){
     const k=R(1,4),f=shuffle([0,1,2,3]).slice(0,k);
     return {kind:'choice',prompt:`How much is coloured?${shapeSVG(shape,f,false)}`,
@@ -282,45 +584,245 @@ function genQuarters(){
       hint:`The shape has 4 equal parts. Colour exactly ${k} of them.`,say:`Colour ${k} quarter${k>1?'s':''}`};
   }
   const f=pick([
-    ['How many quarters make a whole?',4,'A whole is cut into 4 equal parts, each is a quarter.'],
-    ['Half of a whole is how many quarters?',2,'2 quarters make a half.'],
-    ['3 quarters + 1 quarter = ☐ quarters',4,'3 + 1 = 4 quarters, that is one whole!'],
-    ['A whole has 4 quarters. 1 quarter is coloured. How many are NOT coloured?',3,'4 − 1 = 3 quarters.']]);
-  return num(f[0],f[1],f[2],{cls:'sm'});
+    ['How many quarters make a whole?',4,'A whole is cut into 4 equal parts, each is a quarter.',[0,1,2,3]],
+    ['Half of a whole is how many quarters?',2,'2 quarters make a half.',[0,1]],
+    ['3 quarters + 1 quarter = ☐ quarters',4,'3 + 1 = 4 quarters, that is one whole!',[0,1,2,3]],
+    ['A whole has 4 quarters. 1 quarter is coloured. How many are NOT coloured?',3,'4 − 1 = 3 quarters.',[0]]]);
+  return num(f[0],f[1],f[2],{cls:'sm',vis:pizzaSVG(4,f[3],'')});
 }
 function genWord(){
-  const t=R(1,8);let p,a,h;
-  if(t===1){const n=R(2,12);p=`A spider has 8 legs. How many legs will ${n} spiders have?`;a=8*n;h=`${n} groups of 8 legs: ${n} × 8 = ${a}`}
-  else if(t===2){const n=R(2,9);p=`A group of spiders have ${8*n} legs in all. A spider has 8 legs. How many spiders are in the group?`;a=n;h=`Share ${8*n} legs into groups of 8: ${8*n} ÷ 8 = ${n}`}
-  else if(t===3){const n=R(2,12);p=`An auto-rickshaw has 3 wheels. How many wheels are there in ${n} auto-rickshaws?`;a=3*n;h=`${n} × 3 = ${a}`}
-  else if(t===4){const n=R(2,12);p=`Autos in a garage have ${3*n} wheels in all. Each auto has 3 wheels. How many autos are there?`;a=n;h=`${3*n} ÷ 3 = ${n}`}
-  else if(t===5){const n=R(5,30);p=`There is a line of ${n} ants. One ant has 6 legs. How many legs are there in the line?`;a=6*n;h=`${n} × 6 = ${a}`}
-  else if(t===6){const n=R(2,9);p=`Micky the mouse can see ${4*n} legs of cows in the shed. A cow has 4 legs. How many cows are in the shed?`;a=n;h=`${4*n} ÷ 4 = ${n}`}
-  else if(t===7){const n=R(2,9),b=pick([2,3,4]);p=`Each Rakhi uses ${b} beads. How many beads do we need for ${n} Rakhis?`;a=b*n;h=`${n} × ${b} = ${a}`}
-  else{const n=R(10,60);if(Math.random()<.5){p=`A batter scored ${2*n} runs. Another batter scored half of that. How many runs did the other batter score?`;a=n;h=`Half of ${2*n} is ${n}`}else{p=`A batter scored ${n} runs. Another batter scored double that. How many runs did the other batter score?`;a=2*n;h=`Double of ${n} is ${n} + ${n} = ${2*n}`}}
-  return num(p,a,h,{cls:'sm'});
+  const t=R(1,8);let p,a,h,vis,visAns;
+  if(t===1){const n=R(2,12);p=`A spider has 8 legs. How many legs will ${n} spiders have?`;a=8*n;h=`${n} groups of 8 legs: ${n} × 8 = ${a}`;vis=vCrit('🕷️',n,8,false);visAns=vCrit('🕷️',n,8,true)}
+  else if(t===2){const n=R(2,9);p=`A group of spiders have ${8*n} legs in all. A spider has 8 legs. How many spiders are in the group?`;a=n;h=`Share ${8*n} legs into groups of 8: ${8*n} ÷ 8 = ${n}`;vis=visAns=vCrit('🕷️',n,8,true)+`<div class="cap">Count spiders until you reach ${8*n} legs</div>`}
+  else if(t===3){const n=R(2,12);p=`An auto-rickshaw has 3 wheels. How many wheels are there in ${n} auto-rickshaws?`;a=3*n;h=`${n} × 3 = ${a}`;vis=vCrit('🛺',n,3,false);visAns=vCrit('🛺',n,3,true)}
+  else if(t===4){const n=R(2,12);p=`Autos in a garage have ${3*n} wheels in all. Each auto has 3 wheels. How many autos are there?`;a=n;h=`${3*n} ÷ 3 = ${n}`;vis=visAns=vCrit('🛺',n,3,true)+`<div class="cap">Count autos until you reach ${3*n} wheels</div>`}
+  else if(t===5){const n=R(5,30);p=`There is a line of ${n} ants. One ant has 6 legs. How many legs are there in the line?`;a=6*n;h=`${n} × 6 = ${a}`;vis=vCrit('🐜',n,6,false);visAns=vCrit('🐜',n,6,true)}
+  else if(t===6){const n=R(2,9);p=`Micky the mouse can see ${4*n} legs of cows in the shed. A cow has 4 legs. How many cows are in the shed?`;a=n;h=`${4*n} ÷ 4 = ${n}`;vis=visAns=vCrit('🐄',n,4,true)+`<div class="cap">Count cows until you reach ${4*n} legs</div>`}
+  else if(t===7){const n=R(2,9),b=pick([2,3,4]);p=`Each Rakhi uses ${b} beads. How many beads do we need for ${n} Rakhis?`;a=b*n;h=`${n} × ${b} = ${a}`;vis=vPlates(n,b,'🔴',false)+`<div class="cap">Each circle is one Rakhi</div>`;visAns=vPlates(n,b,'🔴',true)}
+  else{const n=R(10,60),C1='#64b5f6',C2='#ffb74d';
+    if(Math.random()<.5){p=`A batter scored ${2*n} runs. Another batter scored half of that. How many runs did the other batter score?`;a=n;h=`Half of ${2*n} is ${n}`;
+      vis=vBars([['🏏 First',2*n,C2,2*n],['🏏 Other',n,C1,'?']],2*n);visAns=vBars([['🏏 First',2*n,C2,2*n],['🏏 Other',n,C1,n]],2*n)}
+    else{p=`A batter scored ${n} runs. Another batter scored double that. How many runs did the other batter score?`;a=2*n;h=`Double of ${n} is ${n} + ${n} = ${2*n}`;
+      vis=vBars([['🏏 First',n,C1,n],['🏏 Other',2*n,C2,'?']],2*n);visAns=vBars([['🏏 First',n,C1,n],['🏏 Other',2*n,C2,2*n]],2*n)}}
+  return num(p,a,h,{cls:'sm',vis,visAns});
+}
+
+/* ---------- lesson playgrounds (one per topic) ---------- */
+let PG=null;
+const stepper=(k,label,val)=>`<span class="stp">${label}<button class="mini" onclick="pgSet('${k}',-1)" aria-label="less">−</button><b class="sv">${val}</b><button class="mini" onclick="pgSet('${k}',1)" aria-label="more">+</button></span>`;
+function pgSet(k,d){const [lo,hi]=PG.lim[k];const v=Math.max(lo,Math.min(hi,PG[k]+d));if(v===PG[k]){sfx('bad');return}PG[k]=v;if('k' in PG)PG.k=0;sfx('tap');PG.draw()}
+const chipRow=(vals,cur,fn)=>vals.map(v=>`<button class="mini${v===cur?' on':''}" onclick="${fn}(${v})">${v}</button>`).join('');
+
+/* times tables: build an array */
+function playArray(){
+  PG={r:3,c:4,emo:pick(EMO)[0],lim:{r:[1,10],c:[1,10]},draw(){
+    const {r,c,emo}=PG;PG.gen=(PG.gen||0)+1;
+    $('#play').innerHTML=`<h3>🧪 Build a times table picture</h3>
+     <div class="pgset">${stepper('r','Rows',r)}${stepper('c','In each row',c)}</div>
+     <div class="picture" id="arrBox">${vArray(r,c,emo,false)}</div>
+     <div class="sent">${r} row${r>1?'s':''} of ${c} = <span class="eqx">${r} × ${c} = ${r*c}</span></div>
+     <div class="row"><button class="btn alt" onclick="arrFlip()">🔄 Turn it</button><button class="btn" onclick="arrCount()">🔢 Count with me</button></div>
+     <div class="stat" id="arrMsg">Press + and − to change the picture!</div>`;
+  }};PG.draw();
+}
+function arrFlip(){
+  $('#arrBox .arr').classList.add('spin');sfx('pop');const g=PG.gen;
+  setTimeout(()=>{if(!PG||PG.gen!==g)return;[PG.r,PG.c]=[PG.c,PG.r];PG.draw();
+    $('#arrMsg').innerHTML=`Turned around: <b>${PG.c} × ${PG.r} = ${PG.r} × ${PG.c}</b>. Same answer! 🤩`},360);
+}
+function arrCount(){
+  PG.draw();const g=PG.gen,rows=$$('#arrBox .r');let i=0;
+  (function nx(){
+    if(!PG||PG.gen!==g)return;
+    if(i>=rows.length){$('#arrMsg').innerHTML=`🎉 ${PG.r} × ${PG.c} = <b>${PG.r*PG.c}</b>`;sfx('win');burst($('#arrBox'),12);return}
+    rows[i].classList.add('lit');rows[i].insertAdjacentHTML('beforeend',`<b class="rt pop">${(i+1)*PG.c}</b>`);sfx('ding');
+    $('#arrMsg').innerHTML=Array.from({length:i+1},(_,k)=>(k+1)*PG.c).join(', ');i++;setTimeout(nx,650);
+  })();
+}
+/* repeated addition: add plates, frog hops forward */
+function playPlates(){
+  PG={v:3,n:2,emo:pick(EMO)[0],lim:{n:[0,6]},draw(){
+    const {v,n,emo}=PG,max=v*6;
+    $('#play').innerHTML=`<h3>🧪 Fill the plates</h3>
+     <div class="pgset">On each plate: ${chipRow([2,3,4,5,6],v,'platesV')}</div>
+     <div class="picture">${n?vPlates(n,v,emo,true):'<div class="stat">No plates yet. Tap ➕ Add a plate!</div>'}</div>
+     ${numLine({id:'plNl',max,labels:mults(v,max),hops:Array.from({length:n},(_,i)=>[v*i,v*(i+1)]),frog:n*v})}
+     <div class="sent">${n?`${Array(n).fill(v).join(' + ')} = <b>${n*v}</b><br><span class="eqx">${n} × ${v} = ${n*v}</span>`:'0 plates = 0'}</div>
+     <div class="row"><button class="btn alt" onclick="pgSet('n',-1)" ${n?'':'disabled'}>➖ Take a plate</button><button class="btn" onclick="pgSet('n',1)" ${n>=6?'disabled':''}>➕ Add a plate</button></div>`;
+    const f=$('#plNl .frog');if(f)wiggle(f,'jump');
+  }};PG.draw();
+}
+function platesV(v){PG.v=v;PG.n=0;sfx('tap');PG.draw()}
+/* repeated subtraction: take groups away, frog hops back */
+function playTake(b){
+  b=b||pick([2,3,4,5,6].filter(n=>!PG||PG.b!==n));
+  const q=R(3,6);PG={b,q,a:b*q,t:0,emo:pick(EMO)[0]};
+  const {a}=PG;
+  $('#play').innerHTML=`<h3>🧪 Take away groups</h3>
+   <div class="pgset">Take away: ${chipRow([2,3,4,5,6],b,'playTake')}<button class="mini" onclick="playTake()" aria-label="New numbers">🎲</button></div>
+   <div class="items">${H(q,i=>`<span class="grp pi" style="${D(i*.08)}" id="pg${i}">${E(PG.emo,b)}</span>`)}</div>
+   ${numLine({id:'pgNl',max:a,labels:mults(b,a),frog:a})}
+   <div class="sent" id="pgSent"></div>
+   <div class="row"><button class="btn alt" id="pgUndo" onclick="pgUndo()">↩ Put back</button><button class="btn" id="pgTake" onclick="pgTake()">➖ Take away ${b}</button></div>
+   <div id="pgMsg"></div>`;
+  pgUpd();
+}
+function pgUpd(){
+  const {a,b,q,t}=PG,left=a-b*t;
+  setLine($('#pgNl'),Array.from({length:t},(_,i)=>[a-b*i,a-b*(i+1)]),left);
+  const parts=Array.from({length:t},(_,i)=>i===t-1?`<span class="new">− ${b}</span>`:`− ${b}`).join(' ');
+  $('#pgSent').innerHTML=t?`${a} ${parts} = <b>${left}</b>`:`Start with <b>${a}</b>`;
+  $('#pgTake').disabled=left===0;$('#pgUndo').disabled=t===0;
+  $('#pgMsg').innerHTML=left===0
+    ?`<div class="msg pop">🎉 Zero! You took away ${b} <b>${q} times</b>.<br>So <b>${a} ÷ ${b} = ${q}</b>, and ${q} × ${b} = ${a}.</div><div class="row"><button class="btn" onclick="playTake()">🎲 New numbers</button></div>`
+    :`<div class="stat">Taken away <b>${t}</b> time${t===1?'':'s'} · <b>${left}</b> left</div>`;
+}
+function pgTake(){
+  const {a,b,q}=PG;if(a-b*PG.t===0)return;
+  $('#pg'+(q-1-PG.t)).classList.add('fly');PG.t++;pgUpd();
+  if(PG.t===q){sfx('win');confetti(70)}else sfx('pop');
+}
+function pgUndo(){
+  if(!PG.t)return;PG.t--;
+  const g=$('#pg'+(PG.q-1-PG.t));g.classList.remove('fly');wiggle(g,'pop');sfx('back');pgUpd();
+}
+/* skip counting: hop along a number chart */
+function playChart(){
+  PG={s:3,pos:0,draw(){
+    PG.gen=(PG.gen||0)+1;PG.pos=0;
+    $('#play').innerHTML=`<h3>🧪 Hop along the number chart</h3>
+     <div class="pgset">Jump by: ${chipRow([2,3,4,5,10],PG.s,'chartS')}</div>
+     <div class="chart" id="chart">${H(60,i=>`<span id="h${i+1}">${i+1}</span>`)}</div>
+     <div class="sent" id="chSeq">Start at 0 🐸</div>
+     <div class="row"><button class="btn alt" onclick="chartS(PG.s)">↺ Again</button><button class="btn alt" onclick="chAuto()">▶ Auto</button><button class="btn" onclick="chJump()">🐸 Jump!</button></div>`;
+  }};PG.draw();
+}
+function chartS(s){PG.s=s;sfx('tap');PG.draw()}
+function chJump(){
+  const p=PG.pos+PG.s;
+  if(p>60){if(!PG.done){PG.done=true;$('#chSeq').insertAdjacentHTML('beforeend','<br>🏁 Look at the pattern the green squares make!');sfx('win');confetti(50)}return false}
+  const prev=$('#h'+PG.pos);if(prev)prev.classList.remove('at');
+  const c=$('#h'+p);c.classList.add('lit','at');PG.pos=p;PG.done=false;sfx('pop');
+  $('#chSeq').innerHTML=mults(PG.s,p).slice(1).map((v,i,a)=>i===a.length-1?`<span class="new">${v}</span>`:v).join(', ');
+  return true;
+}
+function chAuto(){const g=PG.gen;(function nx(){if(!PG||PG.gen!==g||!$('#chart'))return;if(chJump())setTimeout(nx,520)})()}
+/* bigger multiplication: base-ten blocks */
+function playBlocks(){
+  PG={t:2,o:4,b:3,k:0,lim:{t:[1,4],o:[0,9],b:[2,5]},draw(){
+    const {t,o,b,k}=PG,a=t*10+o;
+    const msgs=[`Tap <b>Next step</b> to work out ${a} × ${b}!`,
+      `<span class="co">Ones:</span> ${o} × ${b} = <b>${o*b}</b>${o*b>=10?`<br>That is ${Math.floor(o*b/10)} ten${o*b>=20?'s':''} and ${o*b%10} ones!`:''}`,
+      `<span class="ct">Tens:</span> ${t} tens × ${b} = ${t*b} tens = <b>${t*b*10}</b>`,
+      `Add them: ${t*b*10} + ${o*b} = <b>${a*b}</b> 🎉`];
+    $('#play').innerHTML=`<h3>🧪 Multiply with blocks</h3>
+      <div class="pgset">${stepper('t','Tens',t)}${stepper('o','Ones',o)}</div><div class="pgset">${stepper('b','Times',b)}</div>
+      <div class="picture">${vBlocks(a,b,['','o','t',''][k])}</div>
+      <div class="sent">${b} rows of ${a} = <span class="eqx">${a} × ${b}</span></div>
+      <div class="msg pop">${msgs[k]}</div>
+      <div class="row"><button class="btn" onclick="PG.k=(PG.k+1)%4;sfx(PG.k===3?'win':'ding');PG.draw();if(PG.k===3)confetti(40)">${k===3?'↺ Start again':'Next step ▶'}</button></div>`;
+  }};PG.draw();
+}
+/* division: sharing party */
+function playShare(){
+  PG={f:3,q:4,emo:pick(EMO)[0],given:0,draw(){
+    const {f,q,emo}=PG,a=f*q;PG.given=0;PG.gen=(PG.gen||0)+1;PG.busy=false;
+    $('#play').innerHTML=`<h3>🧪 Sharing party</h3>
+     <div class="pgset">Friends: ${chipRow([2,3,4,5],f,'shareF')}<button class="mini" onclick="PG.q=R(2,6);PG.emo=pick(EMO)[0];sfx('tap');PG.draw()" aria-label="New numbers">🎲</button></div>
+     <div class="pile" id="pgPile">${H(a,i=>`<span class="pit" id="pp${i}">${emo}</span>`)}</div>
+     <div class="friends">${H(f,i=>`<div class="friend"><span class="face">${FACES[i]}</span><div class="plate sm" id="pf${i}"></div><b class="tot" id="pc${i}">0</b></div>`)}</div>
+     <div class="sent" id="shMsg">${a} ${emo} for ${f} friends. Let's share!</div>
+     <div class="row"><button class="btn alt" onclick="shRound()">🤲 One each</button><button class="btn" onclick="shAll()">⚡ Share all</button></div>`;
+  }};PG.draw();
+}
+function shareF(f){PG.f=f;sfx('tap');PG.draw()}
+function shRound(next){
+  const P2=PG,g=P2.gen,{f,q,emo}=P2,a=f*q;if(P2.busy||P2.given>=a)return;
+  P2.busy=true;const start=P2.given;P2.given+=f;let land=0;
+  for(let i=0;i<f;i++)setTimeout(()=>{
+    if(PG!==P2||P2.gen!==g)return;
+    const it=$('#pp'+(a-1-start-i)),pl=$('#pf'+i);if(!it||!pl)return;
+    sfx('pop');flyTo(it,pl,emo,()=>{
+      if(PG!==P2||P2.gen!==g)return;
+      pl.insertAdjacentHTML('beforeend',`<span class="pop">${emo}</span>`);$('#pc'+i).textContent=start/f+1;wiggle($('#pc'+i),'pop');
+      if(++land===f){P2.busy=false;const r=P2.given/f;
+        if(P2.given>=a){$('#shMsg').innerHTML=`🎉 All shared! Each friend gets <b>${q}</b>.<br><span class="eqx">${a} ÷ ${f} = ${q}</span>`;sfx('win');confetti(50)}
+        else{$('#shMsg').innerHTML=`Round ${r}: each friend has <b>${r}</b>. ${a-P2.given} left in the bowl.`;if(next)setTimeout(next,200)}}
+    });
+    it.classList.add('gone');
+  },i*150);
+}
+function shAll(){const P2=PG,g=P2.gen;(function nx(){if(PG!==P2||P2.gen!==g||P2.given>=P2.f*P2.q)return;shRound(nx)})()}
+/* half & double: magic mirror and scissors */
+function playMirror(){
+  PG={n:4,mode:'double',emo:pick(EMO)[0],lim:{n:[1,10]},draw(){
+    const {n,mode,emo}=PG,C1='#64b5f6',C2='#ffb74d';
+    const pic=mode==='double'
+      ?`<div class="halves"><div class="half">${E(emo,n)}</div><div class="mirror"></div><div class="half">${H(n,i=>`<span class="flipin" style="${D(.25+i*.08)}">${emo}</span>`)}</div></div>`
+      :`<div class="halves cut"><div class="half">${E(emo,n)}</div><div class="scissor">✂️</div><div class="half">${E(emo,n)}</div></div>`;
+    const bars=mode==='double'?vBars([['Number',n,C1,n],['Double',2*n,C2,2*n]],2*n):vBars([['Whole',2*n,C2,2*n],['Half',n,C1,n]],2*n);
+    $('#play').innerHTML=`<h3>🧪 Magic mirror & scissors</h3>
+     <div class="row" style="margin-top:0"><button class="btn${mode==='double'?'':' alt'}" onclick="mirMode('double')">🪞 Double it</button><button class="btn${mode==='half'?'':' alt'}" onclick="mirMode('half')">✂️ Half it</button></div>
+     <div class="pgset" style="margin-top:10px">${mode==='double'?stepper('n','Number',n):`<span class="stp">Whole<button class="mini" onclick="pgSet('n',-1)" aria-label="less">−</button><b class="sv">${2*n}</b><button class="mini" onclick="pgSet('n',1)" aria-label="more">+</button></span>`}</div>
+     <div class="picture">${pic}${bars}</div>
+     <div class="sent">${mode==='double'?`Double of ${n} = ${n} + ${n} = <span class="eqx">${2*n}</span>`:`Half of ${2*n} = <span class="eqx">${n}</span><br>because ${n} + ${n} = ${2*n}`}</div>`;
+  }};PG.draw();
+}
+function mirMode(m){PG.mode=m;sfx(m==='half'?'pop':'ding');PG.draw()}
+/* quarters: pizza kitchen */
+function playPizza(){
+  PG={parts:4,on:[],draw(cut){
+    $('#play').innerHTML=`<h3>🧪 Pizza kitchen</h3>
+     <div class="pgset">Cut into: ${[[1,'Whole'],[2,'Halves'],[4,'Quarters']].map(([k,l])=>`<button class="mini${k===PG.parts?' on':''}" onclick="pzCut(${k})">🔪 ${l}</button>`).join('')}</div>
+     <div class="pizza" id="pz">${pizzaSVG(PG.parts,PG.on,'pzTap',-1,cut)}</div>
+     <div class="sent" id="pzMsg">${pzText()}</div><div class="stat">Tap a slice to add cheese and toppings 🧀</div>`;
+  }};PG.draw(true);
+}
+function pzText(){
+  const k=PG.on.length,p=PG.parts;
+  if(p===1)return k?'🍕 The whole pizza is ready! <span class="eqx">1 whole</span>':'One whole pizza, not cut yet.';
+  if(p===2)return `${k} half${k===1?'':'s'}${k===1?' <span class="eqx">½</span>':k===2?' = <span class="eqx">1 whole</span>':''} of 2`;
+  return `${k} quarter${k===1?'':'s'} <span class="eqx">${['0','¼','½','¾','1 whole'][k]}</span>${k===2?'<br>2 quarters = 1 half!':k===4?'<br>4 quarters = 1 whole!':''}`;
+}
+function pzCut(k){PG.parts=k;PG.on=[];sfx('pop');PG.draw(true)}
+function pzTap(i){
+  const j=PG.on.indexOf(i);if(j>=0)PG.on.splice(j,1);else PG.on.push(i);
+  sfx(j>=0?'back':'pop');$('#pz').innerHTML=pizzaSVG(PG.parts,PG.on,'pzTap',i);$('#pzMsg').innerHTML=pzText();
+  if(PG.on.length===PG.parts){sfx('win');burst($('#pz'),12)}
+}
+/* story problems: picture maker */
+const STORY=[['🕷️','spider','legs',8],['🐄','cow','legs',4],['🛺','auto','wheels',3],['🐜','ant','legs',6],['🖐️','hand','fingers',5]];
+function playStory(){
+  PG={s:0,n:3,lim:{n:[1,8]},draw(){
+    const [e,nm,part,k]=STORY[PG.s],n=PG.n,nms=n===1?nm:nm+'s';
+    $('#play').innerHTML=`<h3>🧪 Story picture maker</h3>
+     <div class="pgset">${STORY.map((st,i)=>`<button class="mini${i===PG.s?' on':''}" onclick="PG.s=${i};sfx('tap');PG.draw()" aria-label="${st[1]}">${st[0]}</button>`).join('')}</div>
+     <div class="pgset">${stepper('n','How many?',n)}</div>
+     <div class="picture">${vCrit(e,n,k,true)}</div>
+     <div class="sent">${n} ${nms} × ${k} ${part} = <span class="eqx">${n*k} ${part}</span></div>
+     <div class="msg">"1 ${nm} has ${k} ${part}. How many ${part} do ${n} ${nms} have?"<br>${n} groups of ${k} → <b>${n} × ${k} = ${n*k}</b></div>`;
+  }};PG.draw();
 }
 
 const TOPICS=[
- {id:'tables',name:'Times Tables',e:'✖️',c:'#ff8a65',gen:genTables,
-  learn:`<h2>Times tables</h2><p>Multiplication is <b>repeated addition</b>.</p><div class="eg">2 + 2 + 2 + 2 + 2 = 5 × 2 = 10</div><p>Tricks to remember:</p><ul><li>2s: double the number</li><li>5s: answers end in 0 or 5</li><li>10s: just add a zero</li><li>9s: the digits of the answer add up to 9 (9 × 4 = 36, 3 + 6 = 9)</li><li>Order does not matter: 3 × 7 = 7 × 3</li></ul>`},
- {id:'repeat',name:'Repeated Addition',e:'➕',c:'#4db6ac',gen:genRepeat,
+ {id:'tables',name:'Times Tables',e:'✖️',c:'#ff8a65',gen:genTables,play:playArray,
+  learn:`<h2>Times tables</h2><p>Multiplication is <b>repeated addition</b>. A picture with rows makes it easy to see.</p><div class="eg">5 rows of 2 = 2 + 2 + 2 + 2 + 2 = 5 × 2 = 10</div><p>Tricks to remember:</p><ul><li>2s: double the number</li><li>5s: answers end in 0 or 5</li><li>10s: just add a zero</li><li>9s: the digits of the answer add up to 9 (9 × 4 = 36, 3 + 6 = 9)</li><li>Order does not matter: 3 × 7 = 7 × 3</li></ul>`},
+ {id:'repeat',name:'Repeated Addition',e:'➕',c:'#4db6ac',gen:genRepeat,play:playPlates,
   learn:`<h2>Repeated addition</h2><p>When you add the same number again and again, you can write it as a multiplication.</p><div class="eg">8 + 8 + 8 + 8 = 4 × 8 = 32</div><p>Count how many times the number appears. That is the first number in the multiplication.</p>`},
- {id:'resub',name:'Repeated Subtraction',e:'➖',c:'#e57373',gen:genSubRepeat,
-  learn:`<h2>Repeated subtraction</h2><p>Taking away the <b>same number</b> again and again is <b>repeated subtraction</b>. It is the opposite of repeated addition, and it is another way to divide.</p><div class="eg">20 − 4 − 4 − 4 − 4 − 4 = 0</div><p>You took away 4 five times, so <b>20 ÷ 4 = 5</b>. Count how many times you subtract until you reach 0. That count is the answer to the division.</p>`,
-  play:()=>pgNew()},
- {id:'skip',name:'Skip Counting',e:'🐸',c:'#81c784',gen:genSkip,
+ {id:'resub',name:'Repeated Subtraction',e:'➖',c:'#e57373',gen:genSubRepeat,play:()=>playTake(),
+  learn:`<h2>Repeated subtraction</h2><p>Taking away the <b>same number</b> again and again is <b>repeated subtraction</b>. It is the opposite of repeated addition, and it is another way to divide.</p><div class="eg">20 − 4 − 4 − 4 − 4 − 4 = 0</div><p>You took away 4 five times, so <b>20 ÷ 4 = 5</b>. Count how many times you subtract until you reach 0. That count is the answer to the division.</p>`},
+ {id:'skip',name:'Skip Counting',e:'🐸',c:'#81c784',gen:genSkip,play:playChart,
   learn:`<h2>Skip counting</h2><p>Jump the same number each time, like Gopal on the number line.</p><div class="eg">3, 6, 9, 12, 15 (jumps of 3)</div><p>Skip counting by 3 gives you the 3 times table!</p>`},
- {id:'mult',name:'Multiply Big Numbers',e:'🧮',c:'#ba68c8',gen:genMult,
-  learn:`<h2>Multiplying bigger numbers</h2><p>Multiply the <b>ones</b> first, then the <b>tens</b>, then add.</p><div class="eg">37 × 2: ones 7 × 2 = 14, tens 30 × 2 = 60, then 60 + 14 = 74</div><p>For numbers like 40 × 8: do 4 × 8 = 32, then put a 0 at the end: 320.</p>`},
- {id:'divide',name:'Sharing & Division',e:'🍪',c:'#ffb74d',gen:genDivide,
+ {id:'mult',name:'Multiply Big Numbers',e:'🧮',c:'#ba68c8',gen:genMult,play:playBlocks,
+  learn:`<h2>Multiplying bigger numbers</h2><p>Multiply the <b class="co">ones</b> first, then the <b class="ct">tens</b>, then add.</p><div class="eg">37 × 2: ones 7 × 2 = 14, tens 30 × 2 = 60, then 60 + 14 = 74</div><p>For numbers like 40 × 8: do 4 × 8 = 32, then put a 0 at the end: 320.</p>`},
+ {id:'divide',name:'Sharing & Division',e:'🍪',c:'#ffb74d',gen:genDivide,play:playShare,
   learn:`<h2>Division is fair sharing</h2><p>Share things equally, or take away the same amount again and again (repeated subtraction).</p><div class="eg">32 ÷ 8 = 4 because 8 × 4 = 32</div><p>Tip: to divide, think of the times table backwards.</p>`},
- {id:'half',name:'Half & Double',e:'🔵',c:'#64b5f6',gen:genHalf,
+ {id:'half',name:'Half & Double',e:'🔵',c:'#64b5f6',gen:genHalf,play:playMirror,
   learn:`<h2>Half and double</h2><p><b>Double</b> means 2 times as many. <b>Half</b> means split into 2 equal parts.</p><div class="eg">Double of 6 = 12 &nbsp;&nbsp; Half of 12 = 6</div><p>If 4 marbles are half of 8 marbles, then 8 marbles are double of 4 marbles.</p>`},
- {id:'quarters',name:'Quarters & Fractions',e:'🍕',c:'#f06292',gen:genQuarters,
-  learn:`<h2>Quarters</h2><p>When a whole is cut into <b>4 equal parts</b>, each part is a <b>quarter</b> (¼).</p><div class="eg">2 quarters = a half &nbsp;&nbsp; 4 quarters = a whole</div><p>The parts must be <b>equal</b> in size.</p>${shapeSVG('circle',[0,1],false).replace('<svg','<svg style="max-width:160px;display:block;margin:6px auto"')}`},
- {id:'word',name:'Story Problems',e:'🕷️',c:'#a1887f',gen:genWord,
-  learn:`<h2>Story problems</h2><ol><li>Read the story slowly.</li><li>Find the numbers.</li><li>Decide: <b>groups of</b> means multiply, <b>share equally</b> means divide.</li></ol><div class="eg">1 spider has 8 legs, 5 spiders have 5 × 8 = 40 legs</div>`}
+ {id:'quarters',name:'Quarters & Fractions',e:'🍕',c:'#f06292',gen:genQuarters,play:playPizza,
+  learn:`<h2>Quarters</h2><p>When a whole is cut into <b>4 equal parts</b>, each part is a <b>quarter</b> (¼).</p><div class="eg">2 quarters = a half &nbsp;&nbsp; 4 quarters = a whole</div><p>The parts must be <b>equal</b> in size.</p>`},
+ {id:'word',name:'Story Problems',e:'🕷️',c:'#a1887f',gen:genWord,play:playStory,
+  learn:`<h2>Story problems</h2><ol><li>Read the story slowly.</li><li>Find the numbers.</li><li><b>Draw a picture</b> in your head (or on paper!).</li><li>Decide: <b>groups of</b> means multiply, <b>share equally</b> means divide.</li></ol><div class="eg">1 spider has 8 legs, 5 spiders have 5 × 8 = 40 legs</div>`}
 ];
 const topic=id=>TOPICS.find(t=>t.id===id);
 function makeQ(tid,o){
@@ -329,131 +831,130 @@ function makeQ(tid,o){
 }
 
 /* ---------- screens ---------- */
+const TIPS=['Tap a topic to explore! 🔍','Did you know? 3 × 4 is the same as 4 × 3!','Pictures help us think. Try the 🎨 button!',
+  'Half of 10 is 5. Double 5 is 10!','Skip counting in 5s: 5, 10, 15, 20! 🐰','Tap me again for another fact! 🦉','4 quarters make one whole pizza 🍕',
+  'Sharing fairly means everyone gets the same 🤝'];
+function owlTap(){flash($('#owl'),'hop',700);sfx('hoot');const b=$('#bub');let t;do{t=pick(TIPS)}while(t===b.textContent&&TIPS.length>1);b.innerHTML=t;wiggle(b,'pop')}
 function home(){
-  S=null;
+  S=null;PG=null;
   const lv=level();
   const weak=TOPICS.filter(t=>{const s=P.stats[t.id];return s&&s.tot>=5&&s.ok/s.tot<.7}).sort((a,b)=>P.stats[a.id].ok/P.stats[a.id].tot-P.stats[b.id].ok/P.stats[b.id].tot);
   const hint=weak.length?`<div class="note">💡 Let's practise <b>${esc(weak[0].name)}</b> a bit more. You will get even better!</div>`:'';
-  app().innerHTML=`
-  <div class="hdr"><div class="owl">🦉</div><div><h1>Aadhya's Maths Buddy</h1><p>Hoot hoot! Ready to practise?</p></div></div>
+  render(`
+  <div class="bunting" aria-hidden="true">${H(14,i=>`<i style="--c:${COLS[i%COLS.length]};--d:${(-i*.2).toFixed(1)}s"></i>`)}</div>
+  <div class="hdr"><button class="owl" id="owl" onclick="owlTap()" aria-label="Talk to the owl">🦉</button><div><h1>Aadhya's Maths Buddy</h1><div class="bubble" id="bub">Hoot hoot! ${pick(TIPS)}</div></div></div>
   <div class="pills"><span class="pill">${lv[2]} ${lv[1]}</span><span class="pill">⭐ ${totalStars()}</span><span class="pill">🔥 ${P.streak||0} day${P.streak===1?'':'s'}</span><button class="pill" onclick="toggleMute()" aria-label="Sound on or off">${P.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>
-  <button class="big" onclick="startSession('mix')">🎯 Daily Challenge<small>10 mixed questions from everything</small></button>
-  <div class="grid">${TOPICS.map(t=>`<button class="tile" style="--c:${t.c}" onclick="topicHome('${t.id}')">
+  <button class="big" onclick="startSession('mix')"><span class="tgt">🎯</span> Daily Challenge<small>10 mixed questions from everything</small></button>
+  <div class="grid">${TOPICS.map((t,i)=>`<button class="tile pi" style="--c:${t.c};${D(.1+i*.05)};--fl:${(-i*.4).toFixed(1)}s" onclick="topicHome('${t.id}')">
      ${(P.stats[t.id]&&P.stats[t.id].tot>=5&&P.stats[t.id].ok/P.stats[t.id].tot<.7)?'<span class="badge">practise</span>':''}
      <div class="e">${t.e}</div><div class="n">${esc(t.name)}</div><div class="stars">${starStr(P.best[t.id]||0)}</div></button>`).join('')}</div>
   ${hint}
-  <div class="tiny">Made by Abijit<br><button onclick="resetAll()">Reset my progress</button></div>`;
+  <div class="tiny">Made with 💜 by Abijit<br><button onclick="resetAll()">Reset my progress</button></div>`);
 }
 function topicHome(id){
-  const t=topic(id);
-  app().innerHTML=`
-  <div class="top"><button class="x" onclick="home()" aria-label="Back">←</button><h1 style="margin:0;font-size:22px">${t.e} ${esc(t.name)}</h1></div>
-  <div class="card learn" style="text-align:left">${t.learn}</div>
-  ${t.play?'<div class="card play" id="play"></div>':''}
-  <div class="row"><button class="btn alt" onclick="${id==='tables'?'tablePicker()':`startSession('${id}')`}">${id==='tables'?'🔢 Pick a table':'▶ Practise'}</button>${id==='tables'?`<button class="btn" onclick="startSession('tables')">▶ Mix</button>`:''}</div>`;
-  if(t.play)t.play();
-}
-
-/* ---------- lesson playground: take away groups, watch the frog hop ---------- */
-let PG=null;
-function pgNew(b){
-  b=b||pick([2,3,4,5,6].filter(n=>!PG||n!==PG.b));
-  const q=R(3,6);PG={b,q,a:b*q,t:0,emo:pick(EMO)[0]};
-  const {a}=PG,X=n=>(4+92*n/a).toFixed(2);
-  let ticks='';
-  for(let n=0;n<=a;n++){const big=n%b===0;ticks+=`<i class="tk${big?' maj':''}" style="left:${X(n)}%"></i>${big?`<span class="lb" style="left:${X(n)}%">${n}</span>`:''}`}
-  $('#play').innerHTML=`<h3>🧪 Try it yourself!</h3>
-   <div class="pgset">Take away: ${[2,3,4,5,6].map(n=>`<button class="mini${n===b?' on':''}" onclick="pgNew(${n})">${n}</button>`).join('')}<button class="mini" onclick="pgNew()" aria-label="New numbers">🎲</button></div>
-   <div class="items">${Array.from({length:q},(_,i)=>`<span class="grp" id="pg${i}">${PG.emo.repeat(b)}</span>`).join('')}</div>
-   <div class="nl"><svg id="pgArcs" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg><div id="pgLbl"></div><div class="ln"></div>${ticks}<div class="frog" id="pgFrog" style="left:${X(a)}%">🐸</div></div>
-   <div class="sent" id="pgSent"></div>
-   <div class="row"><button class="btn alt" id="pgUndo" onclick="pgUndo()">↩ Put back</button><button class="btn" id="pgTake" onclick="pgTake()">➖ Take away ${b}</button></div>
-   <div id="pgMsg"></div>`;
-  pgUpd();
-}
-function pgUpd(){
-  const {a,b,q,t}=PG,left=a-b*t,X=n=>4+92*n/a;
-  $('#pgFrog').style.left=X(left).toFixed(2)+'%';
-  let arcs='',lbl='';
-  for(let i=0;i<t;i++){const x1=X(a-b*i),x2=X(a-b*(i+1)),m=(x1+x2)/2;
-    arcs+=`<path d="M${x1.toFixed(2)} 40 Q${m.toFixed(2)} -4 ${x2.toFixed(2)} 40" fill="none" stroke="#ff8a65" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
-    lbl+=`<span class="al" style="left:${m.toFixed(2)}%">−${b}</span>`}
-  $('#pgArcs').innerHTML=arcs;$('#pgLbl').innerHTML=lbl;
-  const parts=Array.from({length:t},(_,i)=>i===t-1?`<span class="new">− ${b}</span>`:`− ${b}`).join(' ');
-  $('#pgSent').innerHTML=t?`${a} ${parts} = <b>${left}</b>`:`Start with <b>${a}</b>`;
-  $('#pgTake').disabled=left===0;$('#pgUndo').disabled=t===0;
-  $('#pgMsg').innerHTML=left===0
-    ?`<div class="msg pop">🎉 Zero! You took away ${b} <b>${q} times</b>.<br>So <b>${a} ÷ ${b} = ${q}</b>, and ${q} × ${b} = ${a}.</div><div class="row"><button class="btn" onclick="pgNew()">🎲 New numbers</button></div>`
-    :`<div class="stat">Taken away <b>${t}</b> time${t===1?'':'s'} · <b>${left}</b> left</div>`;
-}
-function pgTake(){
-  const {a,b,q}=PG;if(a-b*PG.t===0)return;
-  $('#pg'+(q-1-PG.t)).classList.add('fly');PG.t++;
-  wiggle($('#pgFrog'),'jump');pgUpd();
-  if(PG.t===q){sfx('win');confetti(70)}else sfx('pop');
-}
-function pgUndo(){
-  if(!PG.t)return;PG.t--;
-  const g=$('#pg'+(PG.q-1-PG.t));g.classList.remove('fly');wiggle(g,'pop');
-  wiggle($('#pgFrog'),'jump');sfx('back');pgUpd();
+  const t=topic(id);S=null;
+  render(`
+  <div class="top"><button class="x" onclick="home()" aria-label="Back">←</button><h1><span class="te">${t.e}</span> ${esc(t.name)}</h1></div>
+  <div class="card learn" style="--c:${t.c}">${t.learn}</div>
+  <div class="card play" id="play"></div>
+  <div class="row"><button class="btn alt" onclick="${id==='tables'?'tablePicker()':`startSession('${id}')`}">${id==='tables'?'🔢 Pick a table':'▶ Practise'}</button>${id==='tables'?`<button class="btn" onclick="startSession('tables')">▶ Mix</button>`:''}</div>`);
+  t.play();
 }
 function tablePicker(){
-  app().innerHTML=`
-  <div class="top"><button class="x" onclick="topicHome('tables')" aria-label="Back">←</button><h1 style="margin:0;font-size:22px">Which table?</h1></div>
-  <div class="chips">${[2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" onclick="tableView(${n})">${n}</button>`).join('')}</div>`;
+  render(`
+  <div class="top"><button class="x" onclick="topicHome('tables')" aria-label="Back">←</button><h1>Which table?</h1></div>
+  <div class="chips">${[2,3,4,5,6,7,8,9,10].map((n,i)=>`<button class="chip pi" style="${D(i*.05)}" onclick="tableView(${n})">${n}</button>`).join('')}</div>`);
 }
 function tableView(n){
-  const rows=Array.from({length:10},(_,i)=>`<span>${n} × ${i+1}</span><span>= ${n*(i+1)}</span>`).join('');
-  app().innerHTML=`
-  <div class="top"><button class="x" onclick="tablePicker()" aria-label="Back">←</button><h1 style="margin:0;font-size:22px">Table of ${n}</h1></div>
+  const rows=Array.from({length:10},(_,i)=>`<span class="pi" style="${D(i*.06)}">${n} × ${i+1}</span><span class="pi" style="${D(i*.06+.03)}">= ${n*(i+1)}</span>`).join('');
+  render(`
+  <div class="top"><button class="x" onclick="tablePicker()" aria-label="Back">←</button><h1>Table of ${n}</h1></div>
   <div class="card"><div class="tbl">${rows}</div></div>
-  <div class="row"><button class="btn" onclick="startSession('tables',{table:${n}})">▶ Practise ${n}s</button></div>`;
+  <div class="row"><button class="btn" onclick="startSession('tables',{table:${n}})">▶ Practise ${n}s</button></div>`);
 }
 
 let S=null;
+const ASK=new Set(['choice','hop','groups','share','build','skiptap','steps']);
 function startSession(tid,o){
+  PG=null;
   S={tid,o:o||{},total:10,done:0,first:0,queue:[],q:null,input:'',sel:[],locked:false};
   for(let i=0;i<S.total;i++)S.queue.push(makeQ(tid,S.o));
   nextQ();
 }
 function nextQ(){
   if(!S.queue.length)return finish();
-  S.q=S.queue.shift();S.input='';S.sel=[];S.locked=false;drawQ();
+  S.q=S.queue.shift();S.input='';S.sel=[];S.locked=false;S.clickEl=null;drawQ();
 }
 function drawQ(){
   const q=S.q;let body='';
+  if(q.kind!=='choice')delete q.choices;
   if(q.kind==='num'){
-    body=`<div class="ans" id="ans">${S.input||'?'}</div>
+    body=`<div class="ans empty" id="ans">?</div>
     <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="key('${n}')">${n}</button>`).join('')}
-    <button onclick="key('b')" aria-label="delete">⌫</button><button onclick="key('0')">0</button><button class="go" onclick="check()">✔</button></div>`;
+    <button onclick="key('b')" aria-label="delete">⌫</button><button onclick="key('0')">0</button><button class="go" onclick="check()" aria-label="check">✔</button></div>`;
   }else if(q.kind==='choice'){
-    body=`<div class="choices">${q.choices.map((c,i)=>`<button onclick="pickChoice(${i})">${esc(c)}</button>`).join('')}</div>`;
+    body=`<div class="choices">${q.choices.map((c,i)=>`<button class="pi" style="${D(i*.07)}" onclick="pickChoice(${i},this)">${esc(c)}</button>`).join('')}</div>`;
   }else if(q.kind==='hop'){
-    delete q.choices;S.h={pos:q.a,path:[q.a],miss:0,phase:'go'};
+    S.h={pos:q.a,path:[q.a],miss:0,phase:'go'};
     body=`<div class="sent" id="trail">${q.a}</div>
-    <div class="track">${Array.from({length:q.a+1},(_,n)=>`<button class="cell${n===q.a?' at been':''}" id="c${n}" onclick="hopTap(${n})">${n}</button>`).join('')}</div>
+    <div class="track">${H(q.a+1,n=>`<button class="cell${n===q.a?' at been':''}" id="c${n}" onclick="hopTap(${n})">${n}</button>`)}</div>
+    <div class="tip" id="tip"></div><div id="ask"></div>`;
+  }else if(q.kind==='skiptap'){
+    S.k={pos:0,hits:[],miss:0,phase:'go'};
+    body=`<div class="sent" id="trail">🐰 0</div>
+    <div class="track" style="--who:'🐰'">${H(q.max,i=>`<button class="cell" id="c${i+1}" onclick="skipTap(${i+1})">${i+1}</button>`)}</div>
     <div class="tip" id="tip"></div><div id="ask"></div>`;
   }else if(q.kind==='groups'){
-    delete q.choices;S.g={sel:[],left:q.a,boxes:0,phase:'go',busy:false};
-    body=`<div class="items">${Array.from({length:q.a},(_,i)=>`<button class="it" id="it${i}" onclick="grpTap(${i})">${q.emo}</button>`).join('')}</div>
+    S.g={sel:[],left:q.a,boxes:0,phase:'go',busy:false};
+    body=`<div class="items">${H(q.a,i=>`<button class="it pi" style="${D(i*.03)}" id="it${i}" onclick="grpTap(${i})">${q.emo}</button>`)}</div>
     <div class="tip" id="tip"></div><div class="sent" id="trail"><b>${q.a}</b> left</div>
     <div class="boxes" id="boxes"></div><div id="ask"></div>`;
+  }else if(q.kind==='share'){
+    S.sh={turn:0,sent:0,landed:0,phase:'go'};
+    body=`<div class="items" id="pile">${H(q.a,i=>`<button class="it pi" style="${D(i*.03)}" id="it${i}" onclick="shareTap(${i})">${q.emo}</button>`)}</div>
+    <div class="friends">${H(q.b,i=>`<div class="friend${i===0?' turn':''}" id="fr${i}"><span class="face">${FACES[i]}</span><div class="plate sm" id="pl${i}"></div><b class="tot" id="ct${i}">0</b></div>`)}</div>
+    <div class="tip" id="tip">Give one to each friend in turn 👇</div><div id="ask"></div>`;
+  }else if(q.kind==='build'){
+    S.bd={n:0,done:false,miss:0};
+    body=`<div class="bboard ${q.layout}" id="bboard" data-what="${q.what}"></div>
+    <div class="row"><button class="btn alt" id="bAdd" onclick="bAdd()">➕ Add ${q.layout==='rows'?'a row':'a plate'}</button><button class="btn ok" id="bDone" onclick="bDone()">✔ Done</button></div>
+    <div class="tip" id="tip">Tap ${q.layout==='rows'?'a row':'a plate'} to take it away.</div><div id="ask"></div>`;
+  }else if(q.kind==='steps'){
+    S.st={i:0,miss:0,busy:false};
+    body=`<div class="picture">${vBlocks(q.a,q.b)}</div><div class="trail2" id="trail"></div><div class="tip" id="tip"></div><div id="ask"></div>`;
   }else{
     body=`<div class="row"><button class="btn ok" id="chk" onclick="check()">✔ Check</button></div>`;
   }
   const shape=q.kind==='colour'?shapeSVG(q.shape,S.sel,true):'';
-  app().innerHTML=`
+  const pct=S.done/S.total*100;
+  render(`
   <div class="top"><button class="x" onclick="if(confirm('Stop this round?'))home()" aria-label="Close">✕</button>
-   <div class="bar"><i style="width:${S.done/S.total*100}%"></i></div>
+   <div class="bar"><i style="width:${pct}%"></i><span class="rk" style="left:${Math.max(pct,3)}%">🚀</span></div>
    <button class="x" onclick="speak()" aria-label="Read aloud">🔊</button></div>
-  <div class="card"><div class="q ${q.cls||''}" id="qbox">${q.prompt}${shape}</div></div>
-  <div id="fb"></div><div id="inp" style="margin-top:12px">${body}</div>`;
+  <div class="card" id="qcard"><div class="q ${q.cls||''}" id="qbox">${q.prompt}${shape}</div></div>
+  ${q.vis?`<div id="picwrap"><button class="picbtn" onclick="showPic()">🎨 Picture it! Show me</button></div>`:''}
+  <div id="fb"></div><div id="inp" style="margin-top:12px">${body}</div>`);
+  if(q.kind==='steps')stepsNext();
 }
+function showPic(){const w=$('#picwrap');if(!w||!S.q.vis)return;w.innerHTML=`<div class="picture pop">${S.q.vis}</div>`;sfx('pop');burst(w.firstChild,6)}
 function key(k){
   if(S.locked||S.q.kind!=='num')return;
   if(k==='b')S.input=S.input.slice(0,-1);else if(S.input.length<6)S.input+=k;
-  $('#ans').textContent=S.input||'?';wiggle($('#ans'),'pop');sfx('tap');
+  const a=$('#ans');a.textContent=S.input||'?';a.classList.toggle('empty',!S.input);wiggle(a,'pop');sfx('tap');
 }
+function seg(i){
+  if(S.locked)return;
+  const j=S.sel.indexOf(i);if(j>=0)S.sel.splice(j,1);else S.sel.push(i);
+  const q=S.q;sfx(j>=0?'back':'pop');
+  $('#qbox').innerHTML=q.prompt+shapeSVG(q.shape,S.sel,true,i);
+}
+function askChoices(label,ans,wrong){
+  const q=S.q,opts=shuffle([ans,...wrong]);q.choices=opts.map(String);q.answer=opts.indexOf(ans);
+  const el=$('#ask');
+  el.innerHTML=`<div class="askq pop">${label}</div><div class="choices three">${opts.map((o,i)=>`<button class="pi" style="${D(.15+i*.08)}" onclick="pickChoice(${i},this)">${o}</button>`).join('')}</div>`;
+  el.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
+}
+const askCount=label=>askChoices(label,S.q.q,near(S.q.q,1));
 /* frog game: tap each landing spot while hopping back to 0 */
 function hopTap(n){
   const q=S.q,h=S.h;if(S.locked||!h||h.phase!=='go')return;
@@ -466,51 +967,120 @@ function hopTap(n){
     if(n===0){h.phase='ask';sfx('win');confetti(40);askCount(`🎉 The frog is home! How many hops did it make?<br>So ${q.a} ÷ ${q.b} = ?`)}
     else sfx('pop');
   }else{
-    h.miss++;sfx('bad');wiggle(el,'shake');setTimeout(()=>el.classList.remove('shake'),400);
+    h.miss++;sfx('bad');flash(el,'shake',400);
     const back=Array.from({length:q.b},(_,i)=>h.pos-i-1).join(', ');
     $('#tip').innerHTML=`<span class="err">${n>h.pos?'Oops, that is forward! Hop <b>back</b> to a smaller number.':`Count back ${q.b} from ${h.pos}: ${back}`}</span>`;
     if(h.miss>=2)$('#c'+want).classList.add('glow');
   }
 }
+/* bunny game: tap each number while counting on */
+function skipTap(n){
+  const q=S.q,k=S.k;if(S.locked||!k||k.phase!=='go')return;
+  const want=k.pos+q.step,el=$('#c'+n);
+  if(n===want){
+    const prev=$('#c'+k.pos);if(prev)prev.classList.remove('at');
+    el.classList.remove('glow');el.classList.add('at','been');k.pos=n;k.hits.push(n);k.miss=0;
+    $('#trail').innerHTML='🐰 0, '+k.hits.map((v,i)=>i===k.hits.length-1?`<span class="new">${v}</span>`:v).join(', ');
+    $('#tip').innerHTML=`Great jump! Next: ${n} + ${q.step}`;
+    if(k.hits.length===5){k.phase='ask';$('#tip').innerHTML='';sfx('win');confetti(35);
+      askChoices(`🎉 Super counting! What comes next?<br>${k.hits.join(', ')}, ?`,6*q.step,near(6*q.step,q.step))}
+    else sfx('pop');
+  }else{
+    k.miss++;sfx('bad');flash(el,'shake',400);
+    const on=Array.from({length:q.step},(_,i)=>k.pos+i+1).join(', ');
+    $('#tip').innerHTML=`<span class="err">${n<=k.pos?'The bunny only jumps forward!':`From ${k.pos}, count on ${q.step}: ${on}`}</span>`;
+    if(k.miss>=2)$('#c'+want).classList.add('glow');
+  }
+}
 /* packing game: tap b items, they fly into a box */
 function grpTap(i){
-  const q=S.q,g=S.g;if(S.locked||!g||g.phase!=='go'||g.busy)return;
-  const el=$('#it'+i);if(el.classList.contains('gone'))return;
+  const q=S.q,g=S.g;if(S.locked||!g||g.phase!=='go')return;
+  const el=$('#it'+i);if(el.classList.contains('took'))return;
   const k=g.sel.indexOf(i);
   if(k>=0){g.sel.splice(k,1);el.classList.remove('sel');sfx('back')}
   else{g.sel.push(i);el.classList.add('sel');sfx('pop')}
   $('#tip').textContent=g.sel.length?`${g.sel.length} of ${q.b} picked`:'';
   if(g.sel.length<q.b)return;
-  g.busy=true;
+  // the box is full: update the count now so she can keep tapping while the items fly
+  const sel=g.sel.slice();g.sel=[];g.left-=q.b;g.boxes++;
+  const boxes=g.boxes,left=g.left;if(!left)g.phase='ask';
+  sel.forEach(j=>{const e=$('#it'+j);flyTo(e,$('#boxes'),q.emo,()=>{});e.classList.remove('sel');e.classList.add('took')});
   setTimeout(()=>{
     if(!S||S.g!==g)return;
-    g.sel.forEach(j=>{const e=$('#it'+j);e.classList.remove('sel');e.classList.add('gone')});
-    g.sel=[];g.left-=q.b;g.boxes++;g.busy=false;
     $('#boxes').insertAdjacentHTML('beforeend',`<span class="box pop">📦 ${q.emo.repeat(q.b)}</span>`);
-    $('#trail').innerHTML=`${q.a}${(' − '+q.b).repeat(g.boxes-1)} <span class="new">− ${q.b}</span> = <b>${g.left}</b> left`;
-    $('#tip').textContent='';
-    if(g.left===0){g.phase='ask';sfx('win');confetti(40);askCount(`🎉 All packed! How many boxes did you fill?<br>So ${q.a} ÷ ${q.b} = ?`)}
+    $('#trail').innerHTML=`${q.a}${(' − '+q.b).repeat(boxes-1)} <span class="new">− ${q.b}</span> = <b>${left}</b> left`;
+    if(!left){$('#tip').textContent='';sfx('win');confetti(40);askCount(`🎉 All packed! How many boxes did you fill?<br>So ${q.a} ÷ ${q.b} = ?`)}
     else sfx('ding');
-  },220);
+  },520);
 }
-function askCount(label){
-  const q=S.q,wrong=shuffle([q.q-1,q.q+1,q.q+2].filter(x=>x>0)).slice(0,2),opts=shuffle([q.q,...wrong]);
-  q.choices=opts.map(String);q.answer=opts.indexOf(q.q);
-  const el=$('#ask');
-  el.innerHTML=`<div class="askq pop">${label}</div><div class="choices three">${opts.map((o,i)=>`<button onclick="pickChoice(${i})">${o}</button>`).join('')}</div>`;
-  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+/* sharing game: tap an item, it flies to whoever's turn it is */
+function shareTap(i){
+  const q=S.q,s=S.sh;if(S.locked||!s||s.phase!=='go')return;
+  const el=$('#it'+i);if(el.classList.contains('took'))return;
+  const who=s.turn%q.b,plate=$('#pl'+who);s.turn++;s.sent++;
+  $$('.friend').forEach((f,k)=>f.classList.toggle('turn',k===s.turn%q.b&&s.sent<q.a));
+  sfx('pop');
+  flyTo(el,plate,q.emo,()=>{
+    if(!S||S.sh!==s)return;
+    plate.insertAdjacentHTML('beforeend',`<span class="pop">${q.emo}</span>`);
+    const c=$('#ct'+who);c.textContent=+c.textContent+1;wiggle(c,'pop');
+    if(++s.landed===q.a){s.phase='ask';$('#tip').textContent='';sfx('win');confetti(40);
+      askChoices(q.askL,q.q,near(q.q,1))}
+  });
+  el.classList.add('took');
 }
-function seg(i){
-  if(S.locked)return;
-  const j=S.sel.indexOf(i);if(j>=0)S.sel.splice(j,1);else S.sel.push(i);
-  const q=S.q;
-  $('#qbox').innerHTML=q.prompt+shapeSVG(q.shape,S.sel,true);
+/* build game: add plates or rows, then count */
+function bAdd(){
+  const q=S.q,b=S.bd;if(S.locked||b.done)return;
+  if(b.n>=9){flash($('#bAdd'),'shake',400);return}
+  b.n++;
+  const html=q.layout==='rows'?`<div class="r pi" onclick="bDel(this)">${E(q.emo,q.v)}</div>`
+    :`<div class="pw pi" onclick="bDel(this)"><div class="plate" style="width:${q.v<=4?64:76}px;height:${q.v<=4?64:76}px">${E(q.emo,q.v)}</div></div>`;
+  $('#bboard').insertAdjacentHTML('beforeend',html);sfx('pop');
+  $('#tip').innerHTML=`${b.n} ${b.n===1?q.what.slice(0,-1):q.what}. Need <b>${q.n}</b>.`;
 }
-function pickChoice(i){if(S.locked)return;S.sel=[i];check()}
+function bDel(el){
+  const b=S&&S.bd;if(!b||S.locked||b.done||el.classList.contains('bye'))return;
+  b.n--;el.classList.add('bye');sfx('back');setTimeout(()=>el.remove(),300);
+  $('#tip').innerHTML=`${b.n} ${b.n===1?S.q.what.slice(0,-1):S.q.what}. Need <b>${S.q.n}</b>.`;
+}
+function bDone(){
+  const q=S.q,b=S.bd;if(S.locked||b.done)return;
+  if(b.n===q.n){
+    b.done=true;$('#bAdd').disabled=$('#bDone').disabled=true;sfx('ding');burst($('#bboard'),10);
+    $('#tip').innerHTML=`Perfect, ${q.n} ${q.what} of ${q.v}! 👏`;
+    askChoices(`How many ${q.name} altogether?<br>${q.label} = ?`,q.n*q.v,near(q.n*q.v,q.v));
+  }else{
+    b.miss++;sfx('bad');flash($('#bboard'),'shake',400);
+    $('#tip').innerHTML=`<span class="err">${b.n<q.n?`You have ${b.n}. Add ${q.n-b.n} more!`:`That is ${b.n-q.n} too many. Tap one to take it away.`}</span>`;
+  }
+}
+/* steps game: multiply with blocks, one step at a time */
+function stepsList(q){return [
+  {hl:'o',label:`Step 1: the <span class="co">ones</span>.<br>${q.o} × ${q.b} = ?`,ans:q.o*q.b,step:q.b,done:`<span class="co">Ones:</span> ${q.o} × ${q.b} = ${q.o*q.b}`},
+  {hl:'t',label:`Step 2: the <span class="ct">tens</span>.<br>${q.t} tens × ${q.b} = ? tens`,ans:q.t*q.b,step:1,done:`<span class="ct">Tens:</span> ${q.t} × ${q.b} = ${q.t*q.b} tens = ${q.t*q.b*10}`},
+  {hl:'',label:`Step 3: add them up!<br>${q.t*q.b*10} + ${q.o*q.b} = ?`,ans:q.a*q.b,step:10}]}
+function stepsNext(){
+  const q=S.q,st=S.st,list=stepsList(q),cur=list[st.i],blk=$('#blk');
+  blk.className='blk'+(cur.hl?' hl-'+cur.hl:'');
+  if(st.i===list.length-1){askChoices(cur.label,cur.ans,near(cur.ans,cur.step));return}
+  st.opts=shuffle([cur.ans,...near(cur.ans,cur.step)]);
+  $('#ask').innerHTML=`<div class="askq pop">${cur.label}</div><div class="choices three">${st.opts.map((o,i)=>`<button class="pi" style="${D(.1+i*.08)}" onclick="stepPick(${i},this)">${o}</button>`).join('')}</div>`;
+}
+function stepPick(i,el){
+  const st=S.st;if(S.locked||st.busy)return;
+  const cur=stepsList(S.q)[st.i];
+  if(st.opts[i]===cur.ans){
+    st.busy=true;el.classList.add('right');sfx('ding');burst(el,6);$('#tip').textContent='';
+    $('#trail').insertAdjacentHTML('beforeend',`<div class="pop">✅ ${cur.done}</div>`);
+    setTimeout(()=>{if(S&&S.st===st){st.i++;st.busy=false;stepsNext()}},500);
+  }else{st.miss++;sfx('bad');flash(el,'shake',400);$('#tip').innerHTML=`<span class="err">Count the ${cur.hl==='o'?'orange cubes':'green rods'} in one row, then times ${S.q.b}.</span>`}
+}
+function pickChoice(i,el){if(S.locked)return;S.sel=[i];S.clickEl=el;check()}
 function check(){
   if(S.locked)return;const q=S.q;let ok;
   if(q.kind==='num'){if(!S.input)return;ok=Number(S.input)===q.answer}
-  else if(q.kind==='choice'||q.kind==='hop'||q.kind==='groups'){if(!q.choices||!S.sel.length)return;ok=S.sel[0]===q.answer}
+  else if(ASK.has(q.kind)){if(!q.choices||!S.sel.length)return;ok=S.sel[0]===q.answer}
   else{if(!S.sel.length)return;ok=S.sel.length===q.k}
   S.locked=true;
   const st=P.stats[q.topic]||(P.stats[q.topic]={ok:0,tot:0});
@@ -520,17 +1090,31 @@ function check(){
   if(q.kind==='num')ansTxt=`The answer is <b>${q.answer}</b>.`;
   else if(q.choices)ansTxt=`The answer is <b>${esc(q.choices[q.answer])}</b>.`;
   else ansTxt=`You need exactly <b>${q.k}</b> coloured.`;
+  const ce=S.clickEl;
+  if(ce){ce.classList.add(ok?'right':'wrong');if(!ok&&ce.parentElement){const c=ce.parentElement.children[q.answer];if(c)c.classList.add('right')}}
+  const pw=$('#picwrap');
   let fb;
-  if(ok){S.done++;fb=`<div class="fb good pop"><b>${pick(msgs)}</b> ✨</div>`;sfx('good');confetti(18)}
-  else sfx('bad');
-  if(!ok){
-    if(!q.retried){q.retried=true;S.queue.push(q);fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}<br><small>We will try this one again later.</small></div>`}
-    else{S.done++;fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}</div>`}
+  if(ok){
+    S.done++;fb=`<div class="fb good pop"><b>${pick(msgs)}</b> ✨</div>`;sfx('good');confetti(18);
+    $('#qcard').classList.add('glow-ok');burst(ce||$('#ans')||$('#qcard'),10);
+    buddy(pick(['Hoot hoot! 🎉','You are a star! ⭐','Super brain! 🧠','Yay, Aadhya! 🥳','Perfect! 💯','Wow! 🤩']));
+    if(pw&&pw.querySelector('button'))pw.innerHTML='';
+  }else{
+    sfx('bad');flash($('#qcard'),'shake',400);
+    buddy(q.visAns||q.vis?'Let\'s look at a picture 👀':'Nice try! Here is how 💡');
+    const pic=q.visAns||q.vis?`<div class="picture">${q.visAns||q.vis}</div>`:'';
+    if(pw)pw.innerHTML='';
+    if(!q.retried){q.retried=true;S.queue.push(q);fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}<br><small>We will try this one again later.</small>${pic}</div>`}
+    else{S.done++;fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}${pic}</div>`}
   }
   const nx=`<div class="row"><button class="btn" id="nx" onclick="nextQ()">Next →</button></div>`,ask=$('#ask');
-  if(ask){ask.innerHTML=fb+nx;ask.scrollIntoView({behavior:'smooth',block:'nearest'})} // keep the game board visible
+  if(ask)ask.insertAdjacentHTML('beforeend',fb+nx); // keep the game board visible
+  else if(q.kind==='choice'){$('#fb').innerHTML=fb;$('#inp').insertAdjacentHTML('beforeend',nx)}
+  else if(q.kind==='num'){$('#fb').innerHTML=fb;$('#inp').innerHTML=`<div class="ans ${ok?'right':'wrong'}">${esc(S.input)}</div>`+nx}
   else{$('#fb').innerHTML=fb;$('#inp').innerHTML=nx}
-  $('.bar i').style.width=S.done/S.total*100+'%';
+  const pct=S.done/S.total*100;
+  $('.bar i').style.width=pct+'%';$('.bar .rk').style.left=Math.max(pct,3)+'%';
+  const n=$('#nx');if(n)setTimeout(()=>n.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'}),ok?250:50);
 }
 function finish(){
   const n=S.first,stars=n>=9?3:n>=7?2:n>=4?1:0;
@@ -540,12 +1124,13 @@ function finish(){
   const lv=level(),up=totalStars()>before&&LEVELS.some(l=>totalStars()>=l[0]&&before<l[0]);
   const msg=stars===3?'Amazing! You are a maths star!':stars===2?'Great work! Almost perfect!':stars===1?'Good try! Practise a little more.':'Keep going. Every try makes you better!';
   const again=S.tid==='tables'&&S.o.table?`startSession('tables',{table:${S.o.table}})`:`startSession('${S.tid}')`;
-  app().innerHTML=`<div class="card result"><div class="owl pop">🦉</div><h2 style="margin:6px 0">Round finished!</h2>
-   <div class="big-stars pop">${starStr(stars).replace(/★/g,'⭐').replace(/☆/g,'▫️')}</div>
+  render(`<div class="card result"><div class="owl">🦉</div><h2 style="margin:6px 0">Round finished!</h2>
+   <div class="big-stars">${H(3,i=>`<span style="${D(.3+i*.35)}">${i<stars?'⭐':'▫️'}</span>`)}</div>
    <p style="font-size:19px;font-weight:800">${n} out of 10 right the first time</p><p>${msg}</p>
-   ${up?`<p style="font-weight:900">🎉 New level: ${lv[2]} ${lv[1]}!</p>`:''}</div>
-   <div class="row"><button class="btn alt" onclick="home()">🏠 Home</button><button class="btn" onclick="${again}">🔁 Again</button></div>`;
-  if(stars>=2){sfx('win');confetti(stars===3?120:60)}
+   ${up?`<div class="lvl">🎉 New level: ${lv[2]} ${lv[1]}!</div>`:''}</div>
+   <div class="row"><button class="btn alt" onclick="home()">🏠 Home</button><button class="btn" onclick="${again}">🔁 Again</button></div>`);
+  for(let i=0;i<stars;i++)setTimeout(()=>sfx('ding'),300+i*350+300);
+  if(stars>=2)setTimeout(()=>{sfx('win');confetti(stars===3?120:60)},1400);
   S=null;
 }
 function speak(){
@@ -556,7 +1141,7 @@ function speak(){
   }catch(e){}
 }
 function resetAll(){
-  if(confirm('Start again from zero?')){P={best:{},stats:{},streak:0,last:'',plays:0};save();home()}
+  if(confirm('Start again from zero?')){P={best:{},stats:{},streak:0,last:'',plays:0,mute:P.mute};save();home()}
 }
 document.addEventListener('keydown',e=>{
   if(!S||!S.q)return;
@@ -565,7 +1150,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Backspace')key('b');
   else if(e.key==='Enter')check();
 });
-home();
+sky();home();
 </script>
 </body>
 </html>
