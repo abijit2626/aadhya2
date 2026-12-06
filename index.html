@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7c4dff">
+<title>Aadhya's Maths Buddy</title>
+<style>
+:root{--ink:#3b2e5a;--bg:#f6f1ff;--card:#fff;--pri:#7c4dff;--ok:#2e9e5b;--bad:#e5484d;--sun:#ffca28}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.owl{font-size:54px;line-height:1}
+.hdr h1{font-size:22px;margin:0}
+.hdr p{margin:2px 0 0;font-size:14px;opacity:.8}
+.pills{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
+.pill{background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #e0d6ff}
+.big{width:100%;background:linear-gradient(135deg,#7c4dff,#b388ff);color:#fff;border-radius:20px;padding:18px;font-size:20px;font-weight:900;box-shadow:0 5px 0 #5e35c7;margin-bottom:16px}
+.big small{display:block;font-weight:700;font-size:13px;opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border-radius:18px;padding:14px 10px;text-align:center;box-shadow:0 4px 0 var(--c,#ddd);border:3px solid var(--c,#ddd);position:relative}
+.tile:active,.big:active{transform:translateY(3px)}
+.tile .e{font-size:34px}
+.tile .n{font-weight:900;font-size:15px;margin-top:4px}
+.stars{font-size:16px;letter-spacing:2px;margin-top:4px;min-height:20px}
+.badge{position:absolute;top:6px;right:6px;background:#fff3cd;border-radius:10px;font-size:11px;padding:2px 6px;font-weight:800}
+.note{background:#fff;border-radius:14px;padding:12px;margin-top:16px;font-size:14px}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;background:var(--pri);color:#fff;border-radius:16px;padding:14px;font-weight:900;font-size:17px;box-shadow:0 4px 0 #5e35c7}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #d9ccff}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 #1f7a44}
+.btn:active{transform:translateY(3px)}
+.btn:disabled{opacity:.5}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.x{background:#fff;border-radius:12px;width:42px;height:42px;font-size:18px;box-shadow:0 3px 0 #d9ccff}
+.bar{flex:1;height:14px;background:#e5dcff;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:9px;transition:width .3s}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 0 #e0d6ff;text-align:center}
+.q{font-size:30px;font-weight:900;line-height:1.3}
+.q.sm{font-size:21px;text-align:left}
+.q svg{max-width:240px;width:100%;display:block;margin:10px auto 0}
+.seq{font-size:28px;letter-spacing:1px}
+.ans{margin:12px auto;background:#fff;border:3px dashed var(--pri);border-radius:16px;font-size:36px;font-weight:900;min-width:140px;max-width:220px;padding:8px;text-align:center;min-height:62px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:0 auto}
+.pad button{background:#fff;border-radius:14px;padding:14px 0;font-size:24px;font-weight:900;box-shadow:0 3px 0 #d9ccff}
+.pad button:active{transform:translateY(2px)}
+.pad .go{background:var(--ok);color:#fff;box-shadow:0 3px 0 #1f7a44}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choices button{background:#fff;border-radius:14px;padding:14px;font-size:19px;font-weight:800;box-shadow:0 3px 0 #d9ccff;text-align:left}
+.fb{margin-top:14px;border-radius:16px;padding:12px 14px;font-weight:700;text-align:left;font-size:16px}
+.fb.good{background:#dff6e8;color:#14502d}
+.fb.bad{background:#ffe3e4;color:#7a1d20}
+.fb b{font-size:18px}
+.learn h2{margin:0 0 6px;font-size:21px}
+.learn p,.learn li{font-size:17px;line-height:1.5}
+.learn .eg{background:#f3edff;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chip{background:#fff;border-radius:14px;width:64px;height:56px;font-size:22px;font-weight:900;box-shadow:0 3px 0 #d9ccff}
+.tbl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:21px;font-weight:800;text-align:left}
+.tbl span:nth-child(odd){}
+.result{text-align:center}
+.result .big-stars{font-size:54px;letter-spacing:6px;margin:6px 0}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.seg{cursor:pointer}
+.tiny{font-size:12px;opacity:.7;text-align:center;margin-top:22px}
+.tiny button{background:none;text-decoration:underline;font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s);
+const app=()=>$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- saved progress ---------- */
+const KEY='aadhya-maths-buddy-v1';
+let P={best:{},stats:{},streak:0,last:'',plays:0};
+try{const s=localStorage.getItem(KEY);if(s)P=Object.assign(P,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const dayStr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function touchStreak(){
+  const t=new Date(),today=dayStr(t);
+  if(P.last===today)return;
+  const y=new Date(t);y.setDate(t.getDate()-1);
+  P.streak=(P.last===dayStr(y))?P.streak+1:1;P.last=today;
+}
+const totalStars=()=>Object.values(P.best).reduce((a,b)=>a+b,0);
+const LEVELS=[[0,'Maths Seed','🌱'],[4,'Explorer','🧭'],[10,'Maths Star','⭐'],[18,'Champion','🏆'],[24,'Maths Wizard','🧙']];
+const level=()=>{let l=LEVELS[0];for(const x of LEVELS)if(totalStars()>=x[0])l=x;return l};
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+/* ---------- shapes (quarters) ---------- */
+function shapeSVG(shape,filled,clickable){
+  const on=i=>filled.includes(i);
+  const attr=i=>`class="seg" data-i="${i}" fill="${on(i)?'#ffca28':'#fff'}" stroke="#5d4037" stroke-width="3" ${clickable?`onclick="seg(${i})"`:''}`;
+  let inner='';
+  if(shape==='circle'){
+    for(let i=0;i<4;i++){
+      const a0=(-90+90*i)*Math.PI/180,a1=a0+Math.PI/2;
+      const p=a=>[100+80*Math.cos(a),100+80*Math.sin(a)].map(v=>v.toFixed(1)).join(',');
+      inner+=`<path d="M100,100 L${p(a0)} A80,80 0 0 1 ${p(a1)} Z" ${attr(i)}/>`;
+    }
+    return `<svg viewBox="0 0 200 200" role="img" aria-label="circle split in 4 quarters">${inner}</svg>`;
+  }
+  if(shape==='strips'){
+    for(let i=0;i<4;i++)inner+=`<rect x="${20+40*i}" y="55" width="40" height="80" ${attr(i)}/>`;
+    return `<svg viewBox="0 0 200 190" role="img" aria-label="rectangle split in 4 equal parts">${inner}</svg>`;
+  }
+  for(let i=0;i<4;i++)inner+=`<rect x="${30+70*(i%2)}" y="${25+70*Math.floor(i/2)}" width="70" height="70" ${attr(i)}/>`;
+  return `<svg viewBox="0 0 200 190" role="img" aria-label="square split in 4 quarters">${inner}</svg>`;
+}
+
+/* ---------- question generators ---------- */
+const num=(prompt,answer,hint,extra={})=>Object.assign({kind:'num',prompt,answer,hint},extra);
+
+function genTables(o){
+  const t=o.table?o.table:pick([2,3,4,5,6,7,8,9,10]);
+  const b=R(1,10);const [x,y]=Math.random()<.5?[t,b]:[b,t];
+  const seq=Array.from({length:y},(_,i)=>x*(i+1)).join(', ');
+  return num(`${x} × ${y} = ?`,x*y,`Count in ${x}s, ${y} times: ${seq}`,{say:`${x} times ${y}`});
+}
+function genRepeat(){
+  const v=R(2,9),n=R(2,6),sum=Array(n).fill(v).join(' + ');
+  if(Math.random()<.5)return num(`${sum} = ?`,n*v,`${n} times ${v} is ${n} × ${v} = ${n*v}`,{say:sum.replace(/\+/g,'plus')});
+  return num(`${sum} = ☐ × ${v}`,n,`You added ${v} a total of ${n} times, so it is ${n} × ${v}.`,{say:`${sum} equals what times ${v}`});
+}
+function genSkip(){
+  const step=pick([2,3,4,5,6,7,8,9]),start=step*R(1,3);
+  const arr=Array.from({length:6},(_,i)=>start+step*i);
+  const h=R(1,5),ans=arr[h];
+  const shown=arr.map((v,i)=>i===h?'__':v).join(', ');
+  return num(`<div class="seq">${shown}</div><div style="font-size:18px;margin-top:6px">What number is missing?</div>`,ans,`Look at the jump: ${arr[1]-arr[0]} each time. ${arr[h-1]} + ${step} = ${ans}`,{say:'Find the missing number'});
+}
+function genMult(){
+  const r=Math.random();let a,b;
+  if(r<.25){a=R(2,9)*10;b=R(2,9);
+    return num(`${a} × ${b} = ?`,a*b,`${a/10} × ${b} = ${a/10*b}, then add a 0 → ${a*b}`,{say:`${a} times ${b}`});}
+  if(r<.5){ // no carry
+    const b2=R(2,4);const t=R(1,Math.floor(9/b2)),o=R(1,Math.floor(9/b2));a=t*10+o;b=b2;
+  }else{a=R(12,99);b=R(2,9);}
+  const t=Math.floor(a/10),o=a%10;
+  return num(`${a} × ${b} = ?`,a*b,`Ones: ${o} × ${b} = ${o*b}. Tens: ${t} × ${b} = ${t*b} tens = ${t*b*10}. Add: ${t*b*10} + ${o*b} = ${a*b}`,{say:`${a} times ${b}`});
+}
+function genDivide(){
+  const b=R(2,9),q=R(1,10),a=b*q;
+  if(Math.random()<.35){
+    const it=pick(['laddoos','jalebis','rakhis','marbles','cookies']);
+    return num(`${a} ${it} are shared equally among ${b} friends. How many does each friend get?`,q,`Think ${b} × ☐ = ${a}. Since ${b} × ${q} = ${a}, each gets ${q}.`,{cls:'sm'});
+  }
+  return num(`${a} ÷ ${b} = ?`,q,`Think: ${b} × ☐ = ${a}. We know ${b} × ${q} = ${a}.`,{say:`${a} divided by ${b}`});
+}
+function genHalf(){
+  const n=R(1,12),r=Math.random();
+  if(r<.25)return num(`Double of ${n} = ?`,2*n,`Double means 2 times: ${n} + ${n} = ${2*n}`);
+  if(r<.5)return num(`Half of ${2*n} = ?`,n,`Half means split in 2 equal parts: ${n} + ${n} = ${2*n}`);
+  if(r<.75)return num(`${n} is half of ☐`,2*n,`If ${n} is half, the whole is double: ${n} + ${n} = ${2*n}`,{say:`${n} is half of what`});
+  return num(`${2*n} is double of ☐`,n,`Double means 2 times, so go back: half of ${2*n} is ${n}`,{say:`${2*n} is double of what`});
+}
+function genQuarters(){
+  const r=Math.random();
+  const shape=pick(['circle','strips','square']);
+  if(r<.45){
+    const k=R(1,4),f=shuffle([0,1,2,3]).slice(0,k);
+    return {kind:'choice',prompt:`How much is coloured?${shapeSVG(shape,f,false)}`,
+      choices:['1 quarter (¼)','2 quarters (½, a half)','3 quarters (¾)','4 quarters (a whole)'],answer:k-1,
+      hint:`Count the coloured parts: ${k} out of 4 equal parts = ${k} quarter${k>1?'s':''}.`,say:'How much is coloured'};
+  }
+  if(r<.8){
+    const k=R(1,4);
+    return {kind:'colour',shape,k,prompt:`Tap to colour <b>${k} quarter${k>1?'s':''}</b>`,
+      hint:`The shape has 4 equal parts. Colour exactly ${k} of them.`,say:`Colour ${k} quarter${k>1?'s':''}`};
+  }
+  const f=pick([
+    ['How many quarters make a whole?',4,'A whole is cut into 4 equal parts, each is a quarter.'],
+    ['Half of a whole is how many quarters?',2,'2 quarters make a half.'],
+    ['3 quarters + 1 quarter = ☐ quarters',4,'3 + 1 = 4 quarters, that is one whole!'],
+    ['A whole has 4 quarters. 1 quarter is coloured. How many are NOT coloured?',3,'4 − 1 = 3 quarters.']]);
+  return num(f[0],f[1],f[2],{cls:'sm'});
+}
+function genWord(){
+  const t=R(1,8);let p,a,h;
+  if(t===1){const n=R(2,12);p=`A spider has 8 legs. How many legs will ${n} spiders have?`;a=8*n;h=`${n} groups of 8 legs: ${n} × 8 = ${a}`}
+  else if(t===2){const n=R(2,9);p=`A group of spiders have ${8*n} legs in all. A spider has 8 legs. How many spiders are in the group?`;a=n;h=`Share ${8*n} legs into groups of 8: ${8*n} ÷ 8 = ${n}`}
+  else if(t===3){const n=R(2,12);p=`An auto-rickshaw has 3 wheels. How many wheels are there in ${n} auto-rickshaws?`;a=3*n;h=`${n} × 3 = ${a}`}
+  else if(t===4){const n=R(2,12);p=`Autos in a garage have ${3*n} wheels in all. Each auto has 3 wheels. How many autos are there?`;a=n;h=`${3*n} ÷ 3 = ${n}`}
+  else if(t===5){const n=R(5,30);p=`There is a line of ${n} ants. One ant has 6 legs. How many legs are there in the line?`;a=6*n;h=`${n} × 6 = ${a}`}
+  else if(t===6){const n=R(2,9);p=`Micky the mouse can see ${4*n} legs of cows in the shed. A cow has 4 legs. How many cows are in the shed?`;a=n;h=`${4*n} ÷ 4 = ${n}`}
+  else if(t===7){const n=R(2,9),b=pick([2,3,4]);p=`Each Rakhi uses ${b} beads. How many beads do we need for ${n} Rakhis?`;a=b*n;h=`${n} × ${b} = ${a}`}
+  else{const n=R(10,60);if(Math.random()<.5){p=`A batter scored ${2*n} runs. Another batter scored half of that. How many runs did the other batter score?`;a=n;h=`Half of ${2*n} is ${n}`}else{p=`A batter scored ${n} runs. Another batter scored double that. How many runs did the other batter score?`;a=2*n;h=`Double of ${n} is ${n} + ${n} = ${2*n}`}}
+  return num(p,a,h,{cls:'sm'});
+}
+
+const TOPICS=[
+ {id:'tables',name:'Times Tables',e:'✖️',c:'#ff8a65',gen:genTables,
+  learn:`<h2>Times tables</h2><p>Multiplication is <b>repeated addition</b>.</p><div class="eg">2 + 2 + 2 + 2 + 2 = 5 × 2 = 10</div><p>Tricks to remember:</p><ul><li>2s: double the number</li><li>5s: answers end in 0 or 5</li><li>10s: just add a zero</li><li>9s: the digits of the answer add up to 9 (9 × 4 = 36, 3 + 6 = 9)</li><li>Order does not matter: 3 × 7 = 7 × 3</li></ul>`},
+ {id:'repeat',name:'Repeated Addition',e:'➕',c:'#4db6ac',gen:genRepeat,
+  learn:`<h2>Repeated addition</h2><p>When you add the same number again and again, you can write it as a multiplication.</p><div class="eg">8 + 8 + 8 + 8 = 4 × 8 = 32</div><p>Count how many times the number appears. That is the first number in the multiplication.</p>`},
+ {id:'skip',name:'Skip Counting',e:'🐸',c:'#81c784',gen:genSkip,
+  learn:`<h2>Skip counting</h2><p>Jump the same number each time, like Gopal on the number line.</p><div class="eg">3, 6, 9, 12, 15 (jumps of 3)</div><p>Skip counting by 3 gives you the 3 times table!</p>`},
+ {id:'mult',name:'Multiply Big Numbers',e:'🧮',c:'#ba68c8',gen:genMult,
+  learn:`<h2>Multiplying bigger numbers</h2><p>Multiply the <b>ones</b> first, then the <b>tens</b>, then add.</p><div class="eg">37 × 2: ones 7 × 2 = 14, tens 30 × 2 = 60, then 60 + 14 = 74</div><p>For numbers like 40 × 8: do 4 × 8 = 32, then put a 0 at the end: 320.</p>`},
+ {id:'divide',name:'Sharing & Division',e:'🍪',c:'#ffb74d',gen:genDivide,
+  learn:`<h2>Division is fair sharing</h2><p>Share things equally, or take away the same amount again and again (repeated subtraction).</p><div class="eg">32 ÷ 8 = 4 because 8 × 4 = 32</div><p>Tip: to divide, think of the times table backwards.</p>`},
+ {id:'half',name:'Half & Double',e:'🔵',c:'#64b5f6',gen:genHalf,
+  learn:`<h2>Half and double</h2><p><b>Double</b> means 2 times as many. <b>Half</b> means split into 2 equal parts.</p><div class="eg">Double of 6 = 12 &nbsp;&nbsp; Half of 12 = 6</div><p>If 4 marbles are half of 8 marbles, then 8 marbles are double of 4 marbles.</p>`},
+ {id:'quarters',name:'Quarters & Fractions',e:'🍕',c:'#f06292',gen:genQuarters,
+  learn:`<h2>Quarters</h2><p>When a whole is cut into <b>4 equal parts</b>, each part is a <b>quarter</b> (¼).</p><div class="eg">2 quarters = a half &nbsp;&nbsp; 4 quarters = a whole</div><p>The parts must be <b>equal</b> in size.</p>${shapeSVG('circle',[0,1],false).replace('<svg','<svg style="max-width:160px;display:block;margin:6px auto"')}`},
+ {id:'word',name:'Story Problems',e:'🕷️',c:'#a1887f',gen:genWord,
+  learn:`<h2>Story problems</h2><ol><li>Read the story slowly.</li><li>Find the numbers.</li><li>Decide: <b>groups of</b> means multiply, <b>share equally</b> means divide.</li></ol><div class="eg">1 spider has 8 legs, 5 spiders have 5 × 8 = 40 legs</div>`}
+];
+const topic=id=>TOPICS.find(t=>t.id===id);
+function makeQ(tid,o){
+  const t=tid==='mix'?pick(TOPICS):topic(tid);
+  const q=t.gen(o||{});q.topic=t.id;return q;
+}
+
+/* ---------- screens ---------- */
+function home(){
+  S=null;
+  const lv=level();
+  const weak=TOPICS.filter(t=>{const s=P.stats[t.id];return s&&s.tot>=5&&s.ok/s.tot<.7}).sort((a,b)=>P.stats[a.id].ok/P.stats[a.id].tot-P.stats[b.id].ok/P.stats[b.id].tot);
+  const hint=weak.length?`<div class="note">💡 Let's practise <b>${esc(weak[0].name)}</b> a bit more. You will get even better!</div>`:'';
+  app().innerHTML=`
+  <div class="hdr"><div class="owl">🦉</div><div><h1>Aadhya's Maths Buddy</h1><p>Hoot hoot! Ready to practise?</p></div></div>
+  <div class="pills"><span class="pill">${lv[2]} ${lv[1]}</span><span class="pill">⭐ ${totalStars()}</span><span class="pill">🔥 ${P.streak||0} day${P.streak===1?'':'s'}</span></div>
+  <button class="big" onclick="startSession('mix')">🎯 Daily Challenge<small>10 mixed questions from everything</small></button>
+  <div class="grid">${TOPICS.map(t=>`<button class="tile" style="--c:${t.c}" onclick="topicHome('${t.id}')">
+     ${(P.stats[t.id]&&P.stats[t.id].tot>=5&&P.stats[t.id].ok/P.stats[t.id].tot<.7)?'<span class="badge">practise</span>':''}
+     <div class="e">${t.e}</div><div class="n">${esc(t.name)}</div><div class="stars">${starStr(P.best[t.id]||0)}</div></button>`).join('')}</div>
+  ${hint}
+  <div class="tiny">Made by Abijit<br><button onclick="resetAll()">Reset my progress</button></div>`;
+}
+function topicHome(id){
+  const t=topic(id);
+  app().innerHTML=`
+  <div class="top"><button class="x" onclick="home()" aria-label="Back">←</button><h1 style="margin:0;font-size:22px">${t.e} ${esc(t.name)}</h1></div>
+  <div class="card learn" style="text-align:left">${t.learn}</div>
+  <div class="row"><button class="btn alt" onclick="${id==='tables'?'tablePicker()':`startSession('${id}')`}">${id==='tables'?'🔢 Pick a table':'▶ Practise'}</button>${id==='tables'?`<button class="btn" onclick="startSession('tables')">▶ Mix</button>`:''}</div>`;
+}
+function tablePicker(){
+  app().innerHTML=`
+  <div class="top"><button class="x" onclick="topicHome('tables')" aria-label="Back">←</button><h1 style="margin:0;font-size:22px">Which table?</h1></div>
+  <div class="chips">${[2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" onclick="tableView(${n})">${n}</button>`).join('')}</div>`;
+}
+function tableView(n){
+  const rows=Array.from({length:10},(_,i)=>`<span>${n} × ${i+1}</span><span>= ${n*(i+1)}</span>`).join('');
+  app().innerHTML=`
+  <div class="top"><button class="x" onclick="tablePicker()" aria-label="Back">←</button><h1 style="margin:0;font-size:22px">Table of ${n}</h1></div>
+  <div class="card"><div class="tbl">${rows}</div></div>
+  <div class="row"><button class="btn" onclick="startSession('tables',{table:${n}})">▶ Practise ${n}s</button></div>`;
+}
+
+let S=null;
+function startSession(tid,o){
+  S={tid,o:o||{},total:10,done:0,first:0,queue:[],q:null,input:'',sel:[],locked:false};
+  for(let i=0;i<S.total;i++)S.queue.push(makeQ(tid,S.o));
+  nextQ();
+}
+function nextQ(){
+  if(!S.queue.length)return finish();
+  S.q=S.queue.shift();S.input='';S.sel=[];S.locked=false;drawQ();
+}
+function drawQ(){
+  const q=S.q;let body='';
+  if(q.kind==='num'){
+    body=`<div class="ans" id="ans">${S.input||'?'}</div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="key('${n}')">${n}</button>`).join('')}
+    <button onclick="key('b')" aria-label="delete">⌫</button><button onclick="key('0')">0</button><button class="go" onclick="check()">✔</button></div>`;
+  }else if(q.kind==='choice'){
+    body=`<div class="choices">${q.choices.map((c,i)=>`<button onclick="pickChoice(${i})">${esc(c)}</button>`).join('')}</div>`;
+  }else{
+    body=`<div class="row"><button class="btn ok" id="chk" onclick="check()">✔ Check</button></div>`;
+  }
+  const shape=q.kind==='colour'?shapeSVG(q.shape,S.sel,true):'';
+  app().innerHTML=`
+  <div class="top"><button class="x" onclick="if(confirm('Stop this round?'))home()" aria-label="Close">✕</button>
+   <div class="bar"><i style="width:${S.done/S.total*100}%"></i></div>
+   <button class="x" onclick="speak()" aria-label="Read aloud">🔊</button></div>
+  <div class="card"><div class="q ${q.cls||''}" id="qbox">${q.prompt}${shape}</div></div>
+  <div id="fb"></div><div id="inp" style="margin-top:12px">${body}</div>`;
+}
+function key(k){
+  if(S.locked||S.q.kind!=='num')return;
+  if(k==='b')S.input=S.input.slice(0,-1);else if(S.input.length<6)S.input+=k;
+  $('#ans').textContent=S.input||'?';
+}
+function seg(i){
+  if(S.locked)return;
+  const j=S.sel.indexOf(i);if(j>=0)S.sel.splice(j,1);else S.sel.push(i);
+  const q=S.q;
+  $('#qbox').innerHTML=q.prompt+shapeSVG(q.shape,S.sel,true);
+}
+function pickChoice(i){if(S.locked)return;S.sel=[i];check()}
+function check(){
+  if(S.locked)return;const q=S.q;let ok;
+  if(q.kind==='num'){if(!S.input)return;ok=Number(S.input)===q.answer}
+  else if(q.kind==='choice')ok=S.sel[0]===q.answer;
+  else{if(!S.sel.length)return;ok=S.sel.length===q.k}
+  S.locked=true;
+  const st=P.stats[q.topic]||(P.stats[q.topic]={ok:0,tot:0});
+  if(!q.retried){st.tot++;if(ok){st.ok++;S.first++}}
+  const msgs=['Brilliant!','Super!','You got it!','Great job!','Awesome!','Well done!'];
+  let ansTxt='';
+  if(q.kind==='num')ansTxt=`The answer is <b>${q.answer}</b>.`;
+  else if(q.kind==='choice')ansTxt=`The answer is <b>${esc(q.choices[q.answer])}</b>.`;
+  else ansTxt=`You need exactly <b>${q.k}</b> coloured.`;
+  let fb;
+  if(ok){S.done++;fb=`<div class="fb good pop"><b>${pick(msgs)}</b> ✨</div>`}
+  else{
+    if(!q.retried){q.retried=true;S.queue.push(q);fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}<br><small>We will try this one again later.</small></div>`}
+    else{S.done++;fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}</div>`}
+  }
+  $('#fb').innerHTML=fb;
+  $('#inp').innerHTML=`<div class="row"><button class="btn" id="nx" onclick="nextQ()">Next →</button></div>`;
+  $('.bar i').style.width=S.done/S.total*100+'%';
+}
+function finish(){
+  const n=S.first,stars=n>=9?3:n>=7?2:n>=4?1:0;
+  const before=totalStars();
+  P.best[S.tid]=Math.max(P.best[S.tid]||0,stars);
+  P.plays++;touchStreak();save();
+  const lv=level(),up=totalStars()>before&&LEVELS.some(l=>totalStars()>=l[0]&&before<l[0]);
+  const msg=stars===3?'Amazing! You are a maths star!':stars===2?'Great work! Almost perfect!':stars===1?'Good try! Practise a little more.':'Keep going. Every try makes you better!';
+  const again=S.tid==='tables'&&S.o.table?`startSession('tables',{table:${S.o.table}})`:`startSession('${S.tid}')`;
+  app().innerHTML=`<div class="card result"><div class="owl pop">🦉</div><h2 style="margin:6px 0">Round finished!</h2>
+   <div class="big-stars pop">${starStr(stars).replace(/★/g,'⭐').replace(/☆/g,'▫️')}</div>
+   <p style="font-size:19px;font-weight:800">${n} out of 10 right the first time</p><p>${msg}</p>
+   ${up?`<p style="font-weight:900">🎉 New level: ${lv[2]} ${lv[1]}!</p>`:''}</div>
+   <div class="row"><button class="btn alt" onclick="home()">🏠 Home</button><button class="btn" onclick="${again}">🔁 Again</button></div>`;
+  S=null;
+}
+function speak(){
+  try{
+    const q=S.q;let txt=q.say||String(q.prompt).replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<[^>]+>/g,' ');
+    txt=txt.replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ').replace(/=/g,' equals ').replace(/☐|\?/g,' what ').replace(/__/g,' blank ');
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=.9;speechSynthesis.speak(u);
+  }catch(e){}
+}
+function resetAll(){
+  if(confirm('Start again from zero?')){P={best:{},stats:{},streak:0,last:'',plays:0};save();home()}
+}
+document.addEventListener('keydown',e=>{
+  if(!S||!S.q)return;
+  if(S.locked){if(e.key==='Enter'){const b=$('#nx');if(b)b.click()}return}
+  if(/^[0-9]$/.test(e.key))key(e.key);
+  else if(e.key==='Backspace')key('b');
+  else if(e.key==='Enter')check();
+});
+home();
+</script>
+</body>
+</html>
