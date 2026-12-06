@@ -66,6 +66,53 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .pop{animation:pop .35s}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .seg{cursor:pointer}
+/* interactive bits (repeated subtraction playground + tap games) */
+.play{margin-top:12px;text-align:left}
+.play h3{margin:0 0 8px;font-size:19px}
+.pgset{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;margin-bottom:6px}
+.mini{background:#f3edff;border-radius:10px;min-width:40px;height:40px;font-weight:900;font-size:17px;box-shadow:0 2px 0 #d9ccff}
+.mini.on{background:var(--pri);color:#fff;box-shadow:0 2px 0 #5e35c7}
+.mini:active,.it:active,.cell:active{transform:translateY(2px)}
+.items{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0;min-height:44px}
+.grp{background:#fff7e0;border:2px dashed #ffb74d;border-radius:12px;padding:4px 6px;font-size:20px;letter-spacing:1px}
+.grp.fly,.it.gone{opacity:0;pointer-events:none;animation:fly .45s}
+@keyframes fly{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-40px) scale(.3)}}
+.nl{position:relative;height:96px;margin:4px 0}
+.nl svg{position:absolute;left:0;top:8px;width:100%;height:46px;overflow:visible}
+.nl .ln{position:absolute;left:4%;right:4%;top:56px;height:4px;background:var(--ink);border-radius:2px}
+.nl .tk{position:absolute;top:52px;width:2px;height:10px;background:var(--ink);transform:translateX(-50%)}
+.nl .tk.maj{top:49px;width:3px;height:16px}
+.nl .lb{position:absolute;top:68px;transform:translateX(-50%);font-weight:900;font-size:14px}
+.nl .al{position:absolute;top:0;transform:translateX(-50%);font-size:12px;font-weight:900;color:#e5484d}
+.frog{position:absolute;top:22px;font-size:28px;line-height:1;transform:translateX(-50%);transition:left .45s ease-in-out}
+.frog.jump{animation:jump .45s}
+@keyframes jump{50%{margin-top:-26px}}
+.sent{font-size:20px;font-weight:900;text-align:center;margin:8px 0;line-height:1.5}
+.sent .new{color:var(--bad);display:inline-block;animation:pop .35s}
+.stat{text-align:center;font-weight:800;margin-top:8px}
+.msg{background:#dff6e8;color:#14502d;border-radius:14px;padding:10px 12px;font-weight:800;margin-top:10px;text-align:center}
+.tip{min-height:22px;font-weight:800;font-size:15px;color:var(--pri);text-align:center;margin-top:8px}
+.tip .err{color:#c62828}
+.track{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 7px;margin-top:16px}
+.cell{position:relative;background:#fff;border-radius:12px;height:48px;font-size:18px;font-weight:900;box-shadow:0 3px 0 #d9ccff}
+.cell.been{background:#dff6e8;box-shadow:0 3px 0 #9fd9b5}
+.cell.at{background:#66bb6a;color:#fff}
+.cell.at::before{content:'🐸';position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:22px;animation:pop .35s}
+.cell.glow{animation:glow 1s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px var(--sun)}}
+.shake{animation:shake .35s;background:#ffe3e4!important}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.it{background:#fff;border-radius:12px;width:46px;height:46px;font-size:26px;box-shadow:0 3px 0 #d9ccff;transition:transform .15s}
+.it.sel{background:#fff3cd;transform:translateY(-6px) scale(1.08);box-shadow:0 0 0 3px var(--sun)}
+.boxes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.box{background:#ffe0b2;border:3px solid #a1887f;border-radius:10px;padding:3px 6px;font-size:16px}
+.askq{font-size:19px;font-weight:900;text-align:center;margin-top:14px}
+.choices.three{grid-template-columns:repeat(3,1fr)}
+.choices.three button{text-align:center;font-size:26px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.confetti{display:none}}
 .tiny{font-size:12px;opacity:.7;text-align:center;margin-top:22px}
 .tiny button{background:none;text-decoration:underline;font-size:12px;opacity:.8}
 </style>
@@ -98,6 +145,36 @@ const totalStars=()=>Object.values(P.best).reduce((a,b)=>a+b,0);
 const LEVELS=[[0,'Maths Seed','🌱'],[4,'Explorer','🧭'],[10,'Maths Star','⭐'],[18,'Champion','🏆'],[24,'Maths Wizard','🧙']];
 const level=()=>{let l=LEVELS[0];for(const x of LEVELS)if(totalStars()>=x[0])l=x;return l};
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+/* ---------- sounds, confetti, wiggles ---------- */
+let AC=null;
+function sfx(type){
+  if(P.mute)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const N={tap:[[880,.03,.05]],pop:[[660,.07]],back:[[440,.07]],ding:[[784,.08],[1047,.12]],
+      good:[[523,.09],[659,.09],[784,.16]],bad:[[220,.2]],win:[[523,.1],[659,.1],[784,.1],[1047,.3]]}[type]||[];
+    let t=AC.currentTime;
+    for(const [f,d,v] of N){
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type=type==='bad'?'triangle':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(v||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9;
+    }
+  }catch(e){}
+}
+function confetti(n){
+  const box=document.createElement('div');box.className='confetti';
+  for(let i=0;i<n;i++){
+    const s=document.createElement('i');
+    s.style.left=R(0,100)+'%';s.style.background=pick(['#7c4dff','#ffca28','#2e9e5b','#f06292','#4fc3f7','#ff8a65']);
+    s.style.animationDelay=(Math.random()*.4).toFixed(2)+'s';s.style.animationDuration=(1.1+Math.random()*.9).toFixed(2)+'s';
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);setTimeout(()=>box.remove(),2600);
+}
+function wiggle(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function toggleMute(){P.mute=!P.mute;save();home();sfx('ding')}
 
 /* ---------- shapes (quarters) ---------- */
 function shapeSVG(shape,filled,clickable){
@@ -134,9 +211,20 @@ function genRepeat(){
   if(Math.random()<.5)return num(`${sum} = ?`,n*v,`${n} times ${v} is ${n} × ${v} = ${n*v}`,{say:sum.replace(/\+/g,'plus')});
   return num(`${sum} = ☐ × ${v}`,n,`You added ${v} a total of ${n} times, so it is ${n} × ${v}.`,{say:`${sum} equals what times ${v}`});
 }
+const EMO=[['🥭','mangoes'],['🍎','apples'],['🍬','sweets'],['🍪','cookies'],['🌸','flowers'],['🍌','bananas']];
 function genSubRepeat(){
   const r=Math.random();
-  if(r<.4){ // work out a chain of take-aways
+  if(r<.3){ // frog hops back on a number track
+    const b=R(2,5),q=R(3,6),a=b*q,steps=Array.from({length:q+1},(_,i)=>a-b*i).join(' → ');
+    return {kind:'hop',a,b,q,cls:'sm',prompt:`🐸 The frog is on <b>${a}</b>. It hops back <b>${b}</b> each time.<br>Tap where it lands, all the way to 0!`,
+      hint:`${steps}: that is ${q} hops, so ${a} ÷ ${b} = ${q}.`,say:`The frog is on ${a}. It hops back ${b} each time. Tap where it lands.`};
+  }
+  if(r<.55){ // pack items into boxes, b at a time
+    const b=R(2,5),q=R(2,5),a=b*q,[emo,name]=pick(EMO);
+    return {kind:'groups',a,b,q,emo,cls:'sm',prompt:`📦 Pack ${a} ${name} into boxes of <b>${b}</b>.<br>Tap ${b} at a time to fill a box!`,
+      hint:`${a}${(' − '+b).repeat(q)} = 0. You filled ${q} boxes, so ${a} ÷ ${b} = ${q}.`,say:`Pack ${a} ${name} into boxes of ${b}. Tap ${b} at a time.`};
+  }
+  if(r<.8){ // work out a chain of take-aways
     const b=R(2,9),n=R(2,5),a=b*(n+R(1,3));
     const chain=Array(n).fill(b).join(' − ');
     const steps=Array.from({length:n},(_,i)=>a-b*(i+1));
@@ -144,7 +232,6 @@ function genSubRepeat(){
   }
   const b=R(2,9),q=R(2,8),a=b*q;
   const steps=Array.from({length:q+1},(_,i)=>a-b*i).join(' → ');
-  if(r<.7)return num(`Start at ${a}. Keep taking away ${b} until you reach 0. How many times do you take away ${b}?`,q,`Count the jumps down: ${steps}. That is ${q} times, so ${a} ÷ ${b} = ${q}.`,{cls:'sm'});
   const it=pick(['laddoos','jalebis','rakhis','marbles','cookies']);
   return num(`Aadhya has ${a} ${it}. She gives away ${b} each time. How many times can she give until none are left?`,q,`${steps}. She gives ${q} times, so ${a} ÷ ${b} = ${q}.`,{cls:'sm'});
 }
@@ -220,7 +307,8 @@ const TOPICS=[
  {id:'repeat',name:'Repeated Addition',e:'➕',c:'#4db6ac',gen:genRepeat,
   learn:`<h2>Repeated addition</h2><p>When you add the same number again and again, you can write it as a multiplication.</p><div class="eg">8 + 8 + 8 + 8 = 4 × 8 = 32</div><p>Count how many times the number appears. That is the first number in the multiplication.</p>`},
  {id:'resub',name:'Repeated Subtraction',e:'➖',c:'#e57373',gen:genSubRepeat,
-  learn:`<h2>Repeated subtraction</h2><p>Taking away the <b>same number</b> again and again is <b>repeated subtraction</b>. It is the opposite of repeated addition, and it is another way to divide.</p><div class="eg">20 − 4 − 4 − 4 − 4 − 4 = 0</div><p>You took away 4 five times, so <b>20 ÷ 4 = 5</b>.</p><p>Count how many times you subtract until you reach 0. That count is the answer to the division.</p>`},
+  learn:`<h2>Repeated subtraction</h2><p>Taking away the <b>same number</b> again and again is <b>repeated subtraction</b>. It is the opposite of repeated addition, and it is another way to divide.</p><div class="eg">20 − 4 − 4 − 4 − 4 − 4 = 0</div><p>You took away 4 five times, so <b>20 ÷ 4 = 5</b>. Count how many times you subtract until you reach 0. That count is the answer to the division.</p>`,
+  play:()=>pgNew()},
  {id:'skip',name:'Skip Counting',e:'🐸',c:'#81c784',gen:genSkip,
   learn:`<h2>Skip counting</h2><p>Jump the same number each time, like Gopal on the number line.</p><div class="eg">3, 6, 9, 12, 15 (jumps of 3)</div><p>Skip counting by 3 gives you the 3 times table!</p>`},
  {id:'mult',name:'Multiply Big Numbers',e:'🧮',c:'#ba68c8',gen:genMult,
@@ -248,7 +336,7 @@ function home(){
   const hint=weak.length?`<div class="note">💡 Let's practise <b>${esc(weak[0].name)}</b> a bit more. You will get even better!</div>`:'';
   app().innerHTML=`
   <div class="hdr"><div class="owl">🦉</div><div><h1>Aadhya's Maths Buddy</h1><p>Hoot hoot! Ready to practise?</p></div></div>
-  <div class="pills"><span class="pill">${lv[2]} ${lv[1]}</span><span class="pill">⭐ ${totalStars()}</span><span class="pill">🔥 ${P.streak||0} day${P.streak===1?'':'s'}</span></div>
+  <div class="pills"><span class="pill">${lv[2]} ${lv[1]}</span><span class="pill">⭐ ${totalStars()}</span><span class="pill">🔥 ${P.streak||0} day${P.streak===1?'':'s'}</span><button class="pill" onclick="toggleMute()" aria-label="Sound on or off">${P.mute?'🔇 Sound off':'🔊 Sound on'}</button></div>
   <button class="big" onclick="startSession('mix')">🎯 Daily Challenge<small>10 mixed questions from everything</small></button>
   <div class="grid">${TOPICS.map(t=>`<button class="tile" style="--c:${t.c}" onclick="topicHome('${t.id}')">
      ${(P.stats[t.id]&&P.stats[t.id].tot>=5&&P.stats[t.id].ok/P.stats[t.id].tot<.7)?'<span class="badge">practise</span>':''}
@@ -261,7 +349,53 @@ function topicHome(id){
   app().innerHTML=`
   <div class="top"><button class="x" onclick="home()" aria-label="Back">←</button><h1 style="margin:0;font-size:22px">${t.e} ${esc(t.name)}</h1></div>
   <div class="card learn" style="text-align:left">${t.learn}</div>
+  ${t.play?'<div class="card play" id="play"></div>':''}
   <div class="row"><button class="btn alt" onclick="${id==='tables'?'tablePicker()':`startSession('${id}')`}">${id==='tables'?'🔢 Pick a table':'▶ Practise'}</button>${id==='tables'?`<button class="btn" onclick="startSession('tables')">▶ Mix</button>`:''}</div>`;
+  if(t.play)t.play();
+}
+
+/* ---------- lesson playground: take away groups, watch the frog hop ---------- */
+let PG=null;
+function pgNew(b){
+  b=b||pick([2,3,4,5,6].filter(n=>!PG||n!==PG.b));
+  const q=R(3,6);PG={b,q,a:b*q,t:0,emo:pick(EMO)[0]};
+  const {a}=PG,X=n=>(4+92*n/a).toFixed(2);
+  let ticks='';
+  for(let n=0;n<=a;n++){const big=n%b===0;ticks+=`<i class="tk${big?' maj':''}" style="left:${X(n)}%"></i>${big?`<span class="lb" style="left:${X(n)}%">${n}</span>`:''}`}
+  $('#play').innerHTML=`<h3>🧪 Try it yourself!</h3>
+   <div class="pgset">Take away: ${[2,3,4,5,6].map(n=>`<button class="mini${n===b?' on':''}" onclick="pgNew(${n})">${n}</button>`).join('')}<button class="mini" onclick="pgNew()" aria-label="New numbers">🎲</button></div>
+   <div class="items">${Array.from({length:q},(_,i)=>`<span class="grp" id="pg${i}">${PG.emo.repeat(b)}</span>`).join('')}</div>
+   <div class="nl"><svg id="pgArcs" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg><div id="pgLbl"></div><div class="ln"></div>${ticks}<div class="frog" id="pgFrog" style="left:${X(a)}%">🐸</div></div>
+   <div class="sent" id="pgSent"></div>
+   <div class="row"><button class="btn alt" id="pgUndo" onclick="pgUndo()">↩ Put back</button><button class="btn" id="pgTake" onclick="pgTake()">➖ Take away ${b}</button></div>
+   <div id="pgMsg"></div>`;
+  pgUpd();
+}
+function pgUpd(){
+  const {a,b,q,t}=PG,left=a-b*t,X=n=>4+92*n/a;
+  $('#pgFrog').style.left=X(left).toFixed(2)+'%';
+  let arcs='',lbl='';
+  for(let i=0;i<t;i++){const x1=X(a-b*i),x2=X(a-b*(i+1)),m=(x1+x2)/2;
+    arcs+=`<path d="M${x1.toFixed(2)} 40 Q${m.toFixed(2)} -4 ${x2.toFixed(2)} 40" fill="none" stroke="#ff8a65" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
+    lbl+=`<span class="al" style="left:${m.toFixed(2)}%">−${b}</span>`}
+  $('#pgArcs').innerHTML=arcs;$('#pgLbl').innerHTML=lbl;
+  const parts=Array.from({length:t},(_,i)=>i===t-1?`<span class="new">− ${b}</span>`:`− ${b}`).join(' ');
+  $('#pgSent').innerHTML=t?`${a} ${parts} = <b>${left}</b>`:`Start with <b>${a}</b>`;
+  $('#pgTake').disabled=left===0;$('#pgUndo').disabled=t===0;
+  $('#pgMsg').innerHTML=left===0
+    ?`<div class="msg pop">🎉 Zero! You took away ${b} <b>${q} times</b>.<br>So <b>${a} ÷ ${b} = ${q}</b>, and ${q} × ${b} = ${a}.</div><div class="row"><button class="btn" onclick="pgNew()">🎲 New numbers</button></div>`
+    :`<div class="stat">Taken away <b>${t}</b> time${t===1?'':'s'} · <b>${left}</b> left</div>`;
+}
+function pgTake(){
+  const {a,b,q}=PG;if(a-b*PG.t===0)return;
+  $('#pg'+(q-1-PG.t)).classList.add('fly');PG.t++;
+  wiggle($('#pgFrog'),'jump');pgUpd();
+  if(PG.t===q){sfx('win');confetti(70)}else sfx('pop');
+}
+function pgUndo(){
+  if(!PG.t)return;PG.t--;
+  const g=$('#pg'+(PG.q-1-PG.t));g.classList.remove('fly');wiggle(g,'pop');
+  wiggle($('#pgFrog'),'jump');sfx('back');pgUpd();
 }
 function tablePicker(){
   app().innerHTML=`
@@ -294,6 +428,16 @@ function drawQ(){
     <button onclick="key('b')" aria-label="delete">⌫</button><button onclick="key('0')">0</button><button class="go" onclick="check()">✔</button></div>`;
   }else if(q.kind==='choice'){
     body=`<div class="choices">${q.choices.map((c,i)=>`<button onclick="pickChoice(${i})">${esc(c)}</button>`).join('')}</div>`;
+  }else if(q.kind==='hop'){
+    delete q.choices;S.h={pos:q.a,path:[q.a],miss:0,phase:'go'};
+    body=`<div class="sent" id="trail">${q.a}</div>
+    <div class="track">${Array.from({length:q.a+1},(_,n)=>`<button class="cell${n===q.a?' at been':''}" id="c${n}" onclick="hopTap(${n})">${n}</button>`).join('')}</div>
+    <div class="tip" id="tip"></div><div id="ask"></div>`;
+  }else if(q.kind==='groups'){
+    delete q.choices;S.g={sel:[],left:q.a,boxes:0,phase:'go',busy:false};
+    body=`<div class="items">${Array.from({length:q.a},(_,i)=>`<button class="it" id="it${i}" onclick="grpTap(${i})">${q.emo}</button>`).join('')}</div>
+    <div class="tip" id="tip"></div><div class="sent" id="trail"><b>${q.a}</b> left</div>
+    <div class="boxes" id="boxes"></div><div id="ask"></div>`;
   }else{
     body=`<div class="row"><button class="btn ok" id="chk" onclick="check()">✔ Check</button></div>`;
   }
@@ -308,7 +452,53 @@ function drawQ(){
 function key(k){
   if(S.locked||S.q.kind!=='num')return;
   if(k==='b')S.input=S.input.slice(0,-1);else if(S.input.length<6)S.input+=k;
-  $('#ans').textContent=S.input||'?';
+  $('#ans').textContent=S.input||'?';wiggle($('#ans'),'pop');sfx('tap');
+}
+/* frog game: tap each landing spot while hopping back to 0 */
+function hopTap(n){
+  const q=S.q,h=S.h;if(S.locked||!h||h.phase!=='go')return;
+  const want=h.pos-q.b,el=$('#c'+n);
+  if(n===want){
+    $('#c'+h.pos).classList.remove('at');el.classList.remove('glow');el.classList.add('at','been');
+    h.pos=n;h.path.push(n);h.miss=0;
+    $('#trail').innerHTML=h.path.map((v,i)=>i===h.path.length-1?`<span class="new">${v}</span>`:v).join(' → ');
+    $('#tip').innerHTML=n?`Nice hop! ${n} − ${q.b} = ?`:'';
+    if(n===0){h.phase='ask';sfx('win');confetti(40);askCount(`🎉 The frog is home! How many hops did it make?<br>So ${q.a} ÷ ${q.b} = ?`)}
+    else sfx('pop');
+  }else{
+    h.miss++;sfx('bad');wiggle(el,'shake');setTimeout(()=>el.classList.remove('shake'),400);
+    const back=Array.from({length:q.b},(_,i)=>h.pos-i-1).join(', ');
+    $('#tip').innerHTML=`<span class="err">${n>h.pos?'Oops, that is forward! Hop <b>back</b> to a smaller number.':`Count back ${q.b} from ${h.pos}: ${back}`}</span>`;
+    if(h.miss>=2)$('#c'+want).classList.add('glow');
+  }
+}
+/* packing game: tap b items, they fly into a box */
+function grpTap(i){
+  const q=S.q,g=S.g;if(S.locked||!g||g.phase!=='go'||g.busy)return;
+  const el=$('#it'+i);if(el.classList.contains('gone'))return;
+  const k=g.sel.indexOf(i);
+  if(k>=0){g.sel.splice(k,1);el.classList.remove('sel');sfx('back')}
+  else{g.sel.push(i);el.classList.add('sel');sfx('pop')}
+  $('#tip').textContent=g.sel.length?`${g.sel.length} of ${q.b} picked`:'';
+  if(g.sel.length<q.b)return;
+  g.busy=true;
+  setTimeout(()=>{
+    if(!S||S.g!==g)return;
+    g.sel.forEach(j=>{const e=$('#it'+j);e.classList.remove('sel');e.classList.add('gone')});
+    g.sel=[];g.left-=q.b;g.boxes++;g.busy=false;
+    $('#boxes').insertAdjacentHTML('beforeend',`<span class="box pop">📦 ${q.emo.repeat(q.b)}</span>`);
+    $('#trail').innerHTML=`${q.a}${(' − '+q.b).repeat(g.boxes-1)} <span class="new">− ${q.b}</span> = <b>${g.left}</b> left`;
+    $('#tip').textContent='';
+    if(g.left===0){g.phase='ask';sfx('win');confetti(40);askCount(`🎉 All packed! How many boxes did you fill?<br>So ${q.a} ÷ ${q.b} = ?`)}
+    else sfx('ding');
+  },220);
+}
+function askCount(label){
+  const q=S.q,wrong=shuffle([q.q-1,q.q+1,q.q+2].filter(x=>x>0)).slice(0,2),opts=shuffle([q.q,...wrong]);
+  q.choices=opts.map(String);q.answer=opts.indexOf(q.q);
+  const el=$('#ask');
+  el.innerHTML=`<div class="askq pop">${label}</div><div class="choices three">${opts.map((o,i)=>`<button onclick="pickChoice(${i})">${o}</button>`).join('')}</div>`;
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function seg(i){
   if(S.locked)return;
@@ -320,7 +510,7 @@ function pickChoice(i){if(S.locked)return;S.sel=[i];check()}
 function check(){
   if(S.locked)return;const q=S.q;let ok;
   if(q.kind==='num'){if(!S.input)return;ok=Number(S.input)===q.answer}
-  else if(q.kind==='choice')ok=S.sel[0]===q.answer;
+  else if(q.kind==='choice'||q.kind==='hop'||q.kind==='groups'){if(!q.choices||!S.sel.length)return;ok=S.sel[0]===q.answer}
   else{if(!S.sel.length)return;ok=S.sel.length===q.k}
   S.locked=true;
   const st=P.stats[q.topic]||(P.stats[q.topic]={ok:0,tot:0});
@@ -328,16 +518,18 @@ function check(){
   const msgs=['Brilliant!','Super!','You got it!','Great job!','Awesome!','Well done!'];
   let ansTxt='';
   if(q.kind==='num')ansTxt=`The answer is <b>${q.answer}</b>.`;
-  else if(q.kind==='choice')ansTxt=`The answer is <b>${esc(q.choices[q.answer])}</b>.`;
+  else if(q.choices)ansTxt=`The answer is <b>${esc(q.choices[q.answer])}</b>.`;
   else ansTxt=`You need exactly <b>${q.k}</b> coloured.`;
   let fb;
-  if(ok){S.done++;fb=`<div class="fb good pop"><b>${pick(msgs)}</b> ✨</div>`}
-  else{
+  if(ok){S.done++;fb=`<div class="fb good pop"><b>${pick(msgs)}</b> ✨</div>`;sfx('good');confetti(18)}
+  else sfx('bad');
+  if(!ok){
     if(!q.retried){q.retried=true;S.queue.push(q);fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}<br><small>We will try this one again later.</small></div>`}
     else{S.done++;fb=`<div class="fb bad"><b>Not quite.</b> ${ansTxt}<br>💡 ${q.hint}</div>`}
   }
-  $('#fb').innerHTML=fb;
-  $('#inp').innerHTML=`<div class="row"><button class="btn" id="nx" onclick="nextQ()">Next →</button></div>`;
+  const nx=`<div class="row"><button class="btn" id="nx" onclick="nextQ()">Next →</button></div>`,ask=$('#ask');
+  if(ask){ask.innerHTML=fb+nx;ask.scrollIntoView({behavior:'smooth',block:'nearest'})} // keep the game board visible
+  else{$('#fb').innerHTML=fb;$('#inp').innerHTML=nx}
   $('.bar i').style.width=S.done/S.total*100+'%';
 }
 function finish(){
@@ -353,6 +545,7 @@ function finish(){
    <p style="font-size:19px;font-weight:800">${n} out of 10 right the first time</p><p>${msg}</p>
    ${up?`<p style="font-weight:900">🎉 New level: ${lv[2]} ${lv[1]}!</p>`:''}</div>
    <div class="row"><button class="btn alt" onclick="home()">🏠 Home</button><button class="btn" onclick="${again}">🔁 Again</button></div>`;
+  if(stars>=2){sfx('win');confetti(stars===3?120:60)}
   S=null;
 }
 function speak(){
